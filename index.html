@@ -1,21 +1,16 @@
 <!DOCTYPE html>
-<!--
-Engineering Roster v3.9 (Firebase, single file)
-═══════════════════════════════════════════════════════════════════
-CHANGELOG:
-  v3.10 แก้แผนกะไม่ตรงวัน (ค่าเริ่มต้นรอบ/วันหยุดอ่านจากตารางจริง · คัดลอกแผนต่อรอบเนื่อง) + ตารางมือถือ: เส้นนำแถว แตะชื่อไฮไลต์ เส้นแบ่งสัปดาห์ คอลัมน์ชื่อแคบลง
-  v3.9  เรียงพนักงานตามกะ (เช้า→บ่าย→ดึก→หยุด) + Badge ป้ายกะ + Dropdown เลือกโหมด
-  v3.8  บังคับจัดตารางก่อนจองเดือนอนาคต (banner เตือน)
-  v3.6  Labels เช้า/บ่าย/ดึก/หยุด · ลาแดง · Priority + Timestamp
-  v3.5  Security (getAfter) · Badge UPPERCASE · v3.0 migration · safeGetDoc
-═══════════════════════════════════════════════════════════════════
--->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6366f1">
-<title>Engineering Roster v3.9</title>
+<title>Engineering Roster</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0iIzYzNjZmMSIvPjx0ZXh0IHg9IjI1NiIgeT0iMzMwIiBmb250LXNpemU9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZiI+8J+ThTwvdGV4dD48L3N2Zz4=">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Roster">
+<meta name="mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6fb;--tx:#0f172a;--tx2:#334155;--mu:#64748b;--bd:#e5eaf2;--p:#6366f1;--pd:#4f46e5;--ps:#eef2ff;--sb:env(safe-area-inset-bottom,0px)}
@@ -31,9 +26,9 @@ label{display:block;font-size:12.5px;font-weight:600;color:var(--tx2);margin-bot
 input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--bd);font-size:16px;background:#fff}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p)}
 textarea{min-height:70px}
-.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
 .btn:disabled{opacity:.6}
-.btn2{width:100%;padding:11px;border-radius:11px;background:#f1f5f9;border:1px solid var(--bd);font-weight:600;font-size:13px;cursor:pointer;margin-top:8px}
+.btn2{width:100%;padding:11px;border-radius:11px;background:#f1f5f9;border:1px solid var(--bd);font-weight:600;font-size:13px;cursor:pointer;margin-top:8px;min-height:44px}
 .err{background:#fef2f2;color:#991b1b;padding:11px;border-radius:11px;font-size:13px;margin-bottom:14px;display:none}
 .err.show{display:block}
 .tgl{text-align:center;font-size:13px;color:var(--mu);margin-top:16px}
@@ -42,46 +37,51 @@ textarea{min-height:70px}
 .setup h3{margin:14px 0 6px;color:var(--pd)}
 .setup pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
 header{background:linear-gradient(140deg,#6366f1,#a855f7);color:#fff;padding:14px;padding-top:max(14px,env(safe-area-inset-top));border-radius:0 0 22px 22px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header h1{font-size:15px}
-header small{font-size:11px;opacity:.85}
+header h1{font-size:15px}header small{font-size:11px;opacity:.85}
 .hr{display:flex;align-items:center;gap:8px}
 .chip{background:rgba(255,255,255,.18);border-radius:11px;padding:5px 10px;font-size:11px;font-weight:700}
 .chip b{background:rgba(255,255,255,.3);border-radius:6px;padding:1px 6px;margin-left:4px;font-size:9.5px}
 .chip b.m{background:#fbbf24;color:#78350f}
-.out{background:rgba(255,255,255,.18);border:none;color:#fff;width:34px;height:34px;border-radius:11px;font-size:16px;cursor:pointer}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:90;display:flex;gap:2px;padding:6px 4px calc(6px + var(--sb));background:rgba(255,255,255,.96);border-top:1px solid #eef2f7}
-.tab{flex:1;border:none;background:none;padding:7px 2px;border-radius:12px;font-size:10px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-.tab i{font-style:normal;font-size:18px}
+.out{background:rgba(255,255,255,.18);border:none;color:#fff;width:38px;height:38px;border-radius:11px;font-size:16px;cursor:pointer}
+#installBanner{display:none;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;padding:12px 14px;position:relative}
+#installBanner .ib-row{display:flex;align-items:center;gap:10px}
+#installBanner .ib-icon{font-size:24px}
+#installBanner .ib-body{flex:1;min-width:0}
+#installBanner .ib-title{font-size:13px;font-weight:800}
+#installBanner .ib-sub{font-size:11px;opacity:.85;margin-top:1px}
+#installBtn{background:#fff;color:#4f46e5;border:none;padding:8px 14px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;min-height:36px}
+#installCloseBtn{background:rgba(255,255,255,.2);color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:90;display:flex;gap:2px;padding:6px 4px calc(6px + var(--sb));background:rgba(255,255,255,.96);border-top:1px solid #eef2f7;backdrop-filter:blur(8px)}
+.tab{flex:1;border:none;background:none;padding:8px 2px;border-radius:12px;font-size:10px;color:var(--mu);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+.tab i{font-style:normal;font-size:20px}
 .tab.on{background:var(--ps);color:var(--pd);font-weight:700}
 .tab.hid{display:none}
-main{padding:12px;padding-bottom:calc(90px + var(--sb));max-width:1280px;margin:0 auto}
+main{padding:12px;padding-bottom:calc(110px + var(--sb));max-width:1280px;margin:0 auto}
 .pn{display:none}.pn.on{display:block}
 .card{background:#fff;border-radius:20px;border:1px solid #eef2f7;box-shadow:0 4px 12px -2px rgba(15,23,42,.07);padding:16px;margin-bottom:14px}
 .card h2{font-size:15px;margin-bottom:12px}
-.mbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eef2f7;border-radius:18px;padding:6px;margin-bottom:12px}
-.mbar button{border:none;background:var(--ps);color:var(--pd);height:40px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;width:44px}
-.mbar #mLabel{flex:1;width:auto;background:none;color:var(--tx);font-size:15px}
+.mbar{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #eef2f7;border-radius:18px;padding:6px;margin-bottom:10px}
+.mbar button{border:none;background:var(--ps);color:var(--pd);height:44px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer;width:44px;flex-shrink:0}
+.mbar #mLabel{flex:1;width:auto;background:none;color:var(--tx);font-size:15px;font-weight:700}
+.mbar #todayBtn{width:auto;padding:0 12px;font-size:12px;font-weight:700;background:#eef2ff;color:var(--pd)}
+.qf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.qf::-webkit-scrollbar{display:none}
+.qf-chip{flex-shrink:0;padding:8px 14px;border-radius:999px;border:1.5px solid var(--bd);background:#fff;color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:38px;display:flex;align-items:center;gap:5px;transition:.15s}
+.qf-chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.qf-chip .cnt{background:rgba(255,255,255,.3);padding:1px 6px;border-radius:6px;font-size:10px}
+.qf-chip:not(.on) .cnt{background:#f1f5f9;color:var(--mu)}
 .legend{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
 .lg{flex-shrink:0;border-radius:999px;font-size:11px;font-weight:700;padding:5px 10px;border:1px solid #eef2f7;white-space:nowrap}
-.tw{background:#fff;border-radius:20px;border:1px solid #eef2f7;overflow:auto;max-height:66vh;max-height:calc(100dvh - 285px);min-height:260px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tw{background:#fff;border-radius:20px;border:1px solid #eef2f7;overflow:auto;max-height:70vh;position:relative}
 table{border-collapse:separate;border-spacing:0;font-size:10px}
-th{position:sticky;top:0;z-index:3;background:#f8fafc;border-bottom:1.5px solid var(--bd);padding:5px 2px;min-width:40px;color:#475569}
+th{position:sticky;top:0;z-index:3;background:#f8fafc;border-bottom:1.5px solid var(--bd);padding:6px 3px;min-width:44px;color:#475569}
 th.we{background:#f1f5f9;color:#ef4444}
 th.td{background:var(--ps);box-shadow:inset 0 -3px 0 var(--p)}
 .dn{font-size:12px;font-weight:800}.dw{font-size:8.5px;font-weight:500}
-td{border-bottom:2px solid #cbd5e1;text-align:center;padding:9px 2px;font-weight:700;font-size:10px;position:relative}
-td.wk{border-left:2px solid #94a3b8}
-th.wk{border-left:2px solid #94a3b8}
-tr.z td.sc{background:#f1f5f9}
-tr.hl td.dc{border-top:2px solid var(--p);border-bottom:2px solid var(--p);padding:7px 2px}
-tr.hl td.sc{background:var(--ps);border-top:2px solid var(--p);border-bottom:2px solid var(--p);box-shadow:inset 5px 0 0 var(--p),3px 0 5px -2px rgba(15,23,42,.25)}
-tr.hl td.sc .nm2{color:var(--pd)}
+td{border-bottom:1px solid #f1f5f9;text-align:center;padding:8px 3px;font-weight:700;font-size:10.5px;position:relative;min-height:44px}
 td.dc{cursor:pointer}
 td.dc.today{box-shadow:inset 0 0 0 2px var(--p)}
-.sc{position:sticky;left:0;z-index:5;background:#fff;text-align:left;padding:7px 8px 7px 10px;width:126px;min-width:126px;max-width:126px;font-size:11.5px;font-weight:600;white-space:nowrap;box-shadow:3px 0 5px -2px rgba(15,23,42,.2);cursor:pointer}
-.nm1{display:flex;align-items:center;gap:4px}
-.nm2{font-size:11px;font-weight:600;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;max-width:108px;margin-top:2px}
-.nm1 .sbadge{margin-left:auto}
+.sc{position:sticky;left:0;z-index:5;background:#fff;text-align:left;padding:8px 12px;min-width:170px;font-size:11.5px;font-weight:600;white-space:nowrap;box-shadow:2px 0 6px rgba(15,23,42,.04)}
 th.sc{z-index:6;background:#f8fafc}
 .eb{background:var(--ps);color:var(--pd);padding:2px 6px;border-radius:6px;font-size:9.5px;font-weight:700}
 .s-off{background:#f1f5f9;color:#94a3b8}
@@ -89,7 +89,8 @@ th.sc{z-index:6;background:#f8fafc}
 .s-aft{background:#dbeafe;color:#1e40af}
 .s-night{background:#ede9fe;color:#5b21b6}
 td.lv{background:#fee2e2 !important;color:#dc2626 !important;font-weight:800}
-td.ov::before{content:'';position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:2px;background:var(--p)}
+td.ov::before{content:'';position:absolute;top:3px;left:3px;width:7px;height:7px;border-radius:2px;background:#a855f7;box-shadow:0 0 0 1.5px #fff}
+td.working::after{content:'';position:absolute;bottom:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 0 2px #fff}
 .empty{padding:36px 12px;text-align:center;color:var(--mu);font-size:13px}
 .prev{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;background:#f8fafc;border:1.5px dashed var(--bd);margin-bottom:14px;font-size:13px;min-height:58px}
 .prev.warn{background:#fffbeb;border-color:#fcd34d}
@@ -100,7 +101,7 @@ td.ov::before{content:'';position:absolute;top:4px;left:4px;width:6px;height:6px
 .item .m{font-size:11.5px;color:var(--mu);margin-top:2px}
 .dt{min-width:46px;height:46px;border-radius:12px;background:var(--ps);color:var(--pd);display:grid;place-items:center;font-weight:800;font-size:17px;flex-shrink:0}
 .tp{background:#fef2f2;color:#dc2626;font-weight:700;padding:2px 8px;border-radius:6px;font-size:10.5px}
-.ib{border:none;background:none;font-size:16px;padding:8px;border-radius:9px;cursor:pointer;min-width:36px;min-height:36px}
+.ib{border:none;background:none;font-size:16px;padding:10px;border-radius:9px;cursor:pointer;min-width:44px;min-height:44px}
 .ib:active{background:#f1f5f9}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .stats .card{margin:0;display:flex;align-items:center;gap:10px}
@@ -112,23 +113,22 @@ td.ov::before{content:'';position:absolute;top:4px;left:4px;width:6px;height:6px
 .tc span{font-size:11px;padding:3px 8px;border-radius:7px;background:#f8fafc;color:var(--mu);font-weight:600}
 .tc span.on{background:#fef2f2;color:#dc2626}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rt{border:none;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer}
+.rt{border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;min-height:34px}
 .rt.master{background:#fef3c7;color:#78350f}.rt.user{background:#e0e7ff;color:#3730a3}
 .ov-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center;z-index:200}
 .ov-bg.show{display:flex}
 .modal{background:#fff;padding:22px 18px calc(22px + var(--sb));width:100%;max-width:520px;border-radius:24px 24px 0 0;max-height:88vh;overflow-y:auto;position:relative}
-.x{position:absolute;top:12px;right:12px;background:#f1f5f9;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
-.mh{margin:6px 40px 10px 0}.mh h3{font-size:16px}.mh p{font-size:12px;color:var(--mu)}
+.x{position:absolute;top:12px;right:12px;background:#f1f5f9;border:none;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.mh{margin:6px 44px 10px 0}.mh h3{font-size:16px}.mh p{font-size:12px;color:var(--mu)}
 .ms{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:14px;margin-bottom:12px}
 .pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.sp{border:2px solid transparent;border-radius:11px;padding:10px 6px;font-weight:800;cursor:pointer;background:#f1f5f9;color:var(--tx2);text-align:center}
+.sp{border:2px solid transparent;border-radius:11px;padding:12px 6px;font-weight:800;cursor:pointer;background:#f1f5f9;color:var(--tx2);text-align:center;min-height:60px}
 .sp.sel{border-color:var(--p)}
-.sp .sp-lbl{font-size:13px}
-.sp .sp-time{font-size:9px;font-weight:500;opacity:.85;margin-top:2px}
+.sp .sp-lbl{font-size:13px}.sp .sp-time{font-size:9px;font-weight:500;opacity:.85;margin-top:2px}
 .cr{display:flex;flex-wrap:wrap;gap:6px}
-.tg{border:1.5px solid var(--bd);background:#fff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer}
+.tg{border:1.5px solid var(--bd);background:#fff;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;color:var(--tx2);cursor:pointer;min-height:40px}
 .tg.sel{background:var(--ps);border-color:var(--p);color:var(--pd)}
-.toast{position:fixed;bottom:calc(96px + var(--sb));left:50%;transform:translateX(-50%) translateY(120px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:13px;font-size:13.5px;opacity:0;transition:.3s;z-index:300;max-width:calc(100vw - 32px);text-align:center}
+.toast{position:fixed;bottom:calc(100px + var(--sb));left:50%;transform:translateX(-50%) translateY(120px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:13px;font-size:13.5px;opacity:0;transition:.3s;z-index:300;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{transform:translateX(-50%);opacity:1}
 .toast.error{background:#dc2626}.toast.success{background:#059669}
 code{background:var(--ps);color:var(--pd);padding:1px 6px;border-radius:4px;font-size:12px;font-weight:700}
@@ -138,63 +138,130 @@ code{background:var(--ps);color:var(--pd);padding:1px 6px;border-radius:4px;font
 .day-group{background:#f1f5f9;border-radius:10px;padding:8px 12px;margin:14px 0 8px;font-weight:700;font-size:12.5px;color:var(--tx2);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .day-group.multi{background:#fef3c7;color:#92400e}
 .sbadge{display:inline-block;padding:1px 6px;font-size:9px;margin-left:4px;border-radius:4px;font-weight:700;vertical-align:middle}
-@media(min-width:720px){.ov-bg{align-items:center}.modal{border-radius:22px}.stats{grid-template-columns:repeat(3,1fr)}.stats .card:last-child{grid-column:auto}.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}.sg .card{margin:0}}
+tr.my-row td{border-top:2.5px solid var(--p);border-bottom:2.5px solid var(--p);background:linear-gradient(to right,rgba(99,102,241,.14),rgba(99,102,241,.04) 35%,transparent 100%)}
+tr.my-row td.sc{border-left:4px solid var(--p);font-weight:800;background:linear-gradient(to right,rgba(99,102,241,.18),rgba(99,102,241,.05))}
+tr.my-row td.sc::before{content:'⭐ ';font-size:11px}
+#myScheduleCard{display:none;margin-bottom:10px;padding:12px;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-radius:14px;border:2px solid var(--p);box-shadow:0 4px 12px -2px rgba(99,102,241,.2)}
+#myScheduleCard .msc-head{font-size:12.5px;font-weight:800;color:var(--pd);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+#myScheduleCard .msc-head small{font-size:10.5px;font-weight:500;color:var(--mu)}
+.msc-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.msc-strip::-webkit-scrollbar{display:none}
+.msc-item{flex-shrink:0;min-width:58px;text-align:center;padding:9px 4px;border-radius:10px;background:#fff;color:var(--tx2);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.msc-item.today{background:var(--p);color:#fff}
+.msc-item.leave{background:#fee2e2;color:#dc2626}
+.msc-item .msc-dow{font-size:9px;font-weight:500;opacity:.75}
+.msc-item .msc-day{font-size:14px;font-weight:800;line-height:1.2}
+.msc-item .msc-shift{font-size:10px;font-weight:800;margin-top:3px;padding:1px 4px;border-radius:4px;display:inline-block}
+.view-toggle{display:flex;gap:6px;margin-bottom:8px}
+.view-btn{border:1.5px solid var(--bd);background:#fff;color:var(--tx2);padding:10px 14px;border-radius:11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:40px}
+.view-btn.active{background:var(--ps);border-color:var(--p);color:var(--pd)}
+.export-bar{display:flex;gap:8px;margin-bottom:10px}
+.export-btn{flex:1;padding:12px;border-radius:11px;border:1.5px solid var(--p);background:var(--ps);color:var(--pd);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;transition:.15s}
+.export-btn:active{transform:scale(.97)}
+.export-btn:disabled{opacity:.55;cursor:not-allowed}
+.export-btn span{font-size:16px}
+.week-nav{display:none;gap:6px;margin-bottom:8px;align-items:center}
+.week-nav.show{display:flex}
+.week-nav button{border:none;background:var(--ps);color:var(--pd);width:44px;height:44px;border-radius:11px;font-size:16px;font-weight:800;cursor:pointer;flex-shrink:0}
+.week-nav button:disabled{opacity:.35}
+#weekLabel{flex:1;text-align:center;font-size:13px;font-weight:700;padding:11px;background:#f1f5f9;border-radius:11px}
+.card-view{display:none}
+.card-view.on{display:block}
+.cv-day{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;border:1px solid #eef2f7;box-shadow:0 2px 6px -1px rgba(15,23,42,.05)}
+.cv-day.today{border:2px solid var(--p);box-shadow:0 4px 14px -2px rgba(99,102,241,.25)}
+.cv-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed var(--bd);font-size:12.5px;font-weight:800;color:var(--tx2)}
+.cv-head small{font-size:10.5px;font-weight:500;color:var(--mu)}
+.cv-items{display:grid;gap:5px}
+.cv-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:11.5px;background:#f8fafc}
+.cv-item.me{background:linear-gradient(to right,rgba(99,102,241,.15),rgba(99,102,241,.05));border-left:3px solid var(--p);font-weight:800}
+.cv-item.lv-item{background:#fee2e2;color:#dc2626}
+.cv-badge{font-size:9.5px;font-weight:800;background:rgba(0,0,0,.05);padding:1px 6px;border-radius:4px;flex-shrink:0}
+.cv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-shift{font-size:10px;font-weight:800;padding:2px 8px;border-radius:5px;flex-shrink:0}
+.cv-empty{padding:14px;text-align:center;color:var(--mu);font-size:11.5px;font-style:italic}
+@media (min-width:1024px) and (orientation:landscape){
+  main{max-width:1600px;padding:16px}
+  #tab-schedule.pn.on{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+  #tab-schedule > #myScheduleCard{grid-column:1;grid-row:1/3;position:sticky;top:16px;margin-bottom:0;max-height:calc(100vh - 120px);overflow-y:auto}
+  #tab-schedule > #myScheduleCard .msc-strip{flex-direction:column;gap:4px;max-height:calc(100vh - 220px);overflow-y:auto}
+  #tab-schedule > #myScheduleCard .msc-item{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;text-align:left}
+  #tab-schedule > #myScheduleCard .msc-item .msc-dow{font-size:10px;min-width:28px;text-align:center}
+  #tab-schedule > #myScheduleCard .msc-item .msc-day{font-size:13px;min-width:24px;text-align:center}
+  #tab-schedule > #myScheduleCard .msc-item .msc-shift{font-size:10px;margin-top:0;margin-left:auto}
+  #tab-schedule > *:not(#myScheduleCard){grid-column:2}
+  .tw{max-height:calc(100vh - 280px)}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stats .card:last-child{grid-column:auto}
+}
+@media (min-width:720px) and (max-width:1023px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stats .card:last-child{grid-column:auto}
+  .ov-bg{align-items:center}
+  .modal{border-radius:22px}
+}
+@media (max-width:600px) and (orientation:portrait){
+  .tw.mobile-hide{display:none}
+  .card-view{display:block !important}
+  .card-view:not(.on){display:none !important}
+  .card-view.on{display:block !important}
+}
+@media (max-width:900px) and (orientation:landscape){
+  main{padding:8px;padding-bottom:calc(100px + var(--sb))}
+  header{padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+  header h1{font-size:14px}
+  .mbar{margin-bottom:6px}
+  .mbar button{height:38px;width:38px}
+  .tw{max-height:calc(100vh - 180px)}
+  #myScheduleCard{padding:8px}
+  .msc-item{min-width:48px;padding:6px 2px}
+  .msc-item .msc-day{font-size:12px}
+  .tab{padding:5px 2px;min-height:44px}
+  .tab i{font-size:16px}
+  .tab{font-size:9px}
+  nav{padding:3px 4px calc(3px + var(--sb))}
+}
+@media(min-width:720px){
+  .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .sg .card{margin:0}
+}
 </style>
 </head>
 <body>
-
 <div id="splash">กำลังโหลด...</div>
 
 <div id="setupScreen" style="display:none"><div class="setup">
-<h2>⚙️ ตั้งค่า Firebase (v3.9)</h2>
-<h3>1) สร้างโปรเจกต์ + เปิด Authentication (Email/Password) + Firestore</h3>
-<h3>2) วาง firebaseConfig ในส่วน JavaScript ด้านล่าง</h3>
+<h2>⚙️ ตั้งค่า Firebase</h2>
+<h3>1) สร้างโปรเจกต์ Firebase + เปิด Email/Password Auth + Firestore</h3>
+<h3>2) วาง firebaseConfig ใน JavaScript</h3>
 <h3>3) 🔒 Security Rules</h3>
 <pre>rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
-    function isMember() {
-      return signedIn() &amp;&amp; exists(/databases/$(db)/documents/users/$(request.auth.uid));
-    }
-    function isMaster() {
-      return isMember() &amp;&amp; get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'master';
-    }
+    function isMember() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function isMaster() { return isMember() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'master'; }
     function bootDone() { return exists(/databases/$(db)/documents/meta/bootstrap); }
-
     match /meta/{id} {
       allow read: if signedIn();
-      allow create: if signedIn() &amp;&amp; id == 'bootstrap' &amp;&amp; !bootDone()
-        &amp;&amp; getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'master';
+      allow create: if signedIn() && id == 'bootstrap' && !bootDone()
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'master';
     }
-
     match /users/{uid} {
-      allow read: if signedIn() &amp;&amp; (request.auth.uid == uid || isMember());
+      allow read: if signedIn() && (request.auth.uid == uid || isMember());
       allow create: if request.auth.uid == uid
-        &amp;&amp; request.resource.data.badge.upper() + '@roster.local' == request.auth.token.email
-        &amp;&amp; ((request.resource.data.role == 'user'
-              &amp;&amp; exists(/databases/$(db)/documents/employees/$(request.resource.data.badge)))
-            || (request.resource.data.role == 'master' &amp;&amp; !bootDone()));
+        && request.resource.data.badge.upper() + '@roster.local' == request.auth.token.email
+        && ((request.resource.data.role == 'user' && exists(/databases/$(db)/documents/employees/$(request.resource.data.badge)))
+            || (request.resource.data.role == 'master' && !bootDone()));
       allow update, delete: if isMaster();
     }
-
-    match /employees/{badge} {
-      allow read: if isMember();
-      allow write: if isMaster();
-    }
-
+    match /employees/{badge} { allow read: if isMember(); allow write: if isMaster(); }
     match /bookings/{id} {
       allow read: if isMember();
-      allow create: if isMember() &amp;&amp; request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if isMaster() || (isMember() &amp;&amp; resource.data.createdBy == request.auth.uid);
+      allow create: if isMember() && request.resource.data.createdBy == request.auth.uid;
+      allow update, delete: if isMaster() || (isMember() && resource.data.createdBy == request.auth.uid);
     }
   }
 }</pre>
-<p style="margin-top:10px;background:#fffbeb;padding:10px;border-radius:10px">
-💡 ผู้ใช้คนแรก = Master อัตโนมัติ<br>
-⚠️ อัปเกรดจาก v3.0: สร้างเอกสาร <b>meta/bootstrap</b> ใน Firestore Console ก่อน (ฟิลด์ <code>by</code>: "migration")<br>
-⚠️ อัปเกรดจาก v3.5+: เพียง Publish กฎใหม่ ไม่ต้อง migrate
-</p>
 </div></div>
 
 <div id="authScreen" style="display:none"><div class="box">
@@ -202,7 +269,7 @@ service cloud.firestore {
   <div class="sub">เข้าสู่ระบบด้วยรหัสพนักงาน</div>
   <div id="authErr" class="err"></div>
   <div class="f"><label>รหัสพนักงาน (Badge No)</label><input id="aBadge" placeholder="เช่น 24019" autocomplete="username" maxlength="30"></div>
-  <div class="f" id="aNameF" style="display:none"><label>ชื่อ-นามสกุล (Master คนแรก)</label><input id="aName" placeholder="เช่น Anon Lalee" autocomplete="name"></div>
+  <div class="f" id="aNameF" style="display:none"><label>ชื่อ-นามสกุล (Master คนแรก)</label><input id="aName" placeholder="เช่น Anon Lalee"></div>
   <div class="f"><label>รหัสผ่าน</label><input type="password" id="aPass" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="current-password"></div>
   <button class="btn" id="authBtn">เข้าสู่ระบบ</button>
   <div class="tgl"><span id="tglTxt">ยังไม่มีบัญชี?</span> <a id="tglLink">สมัครสมาชิก</a></div>
@@ -214,6 +281,17 @@ service cloud.firestore {
     <div><h1>📅 Engineering Roster</h1><small id="liveTxt">เชื่อมต่อแล้ว</small></div>
     <div class="hr"><div class="chip"><span id="uId">—</span><b id="uRole">USER</b></div><button class="out" id="logoutBtn" title="ออกจากระบบ">⏻</button></div>
   </header>
+  <div id="installBanner">
+    <div class="ib-row">
+      <div class="ib-icon">📲</div>
+      <div class="ib-body">
+        <div class="ib-title">ติดตั้งเป็นแอป</div>
+        <div class="ib-sub">เปิดเร็วเหมือนแอปจริง ไม่ต้องผ่านเบราว์เซอร์</div>
+      </div>
+      <button id="installBtn">ติดตั้ง</button>
+      <button id="installCloseBtn">✕</button>
+    </div>
+  </div>
   <nav id="nav">
     <button class="tab on" data-t="schedule"><i>📋</i>ตารางงาน</button>
     <button class="tab" data-t="leave"><i>📝</i>จองลา</button>
@@ -222,17 +300,55 @@ service cloud.firestore {
     <button class="tab adm hid" data-t="users"><i>👤</i>ผู้ใช้</button>
   </nav>
   <main>
-    <div class="mbar"><button id="prevM" aria-label="เดือนก่อน">‹</button><button id="mLabel" title="กลับเดือนนี้">—</button><button id="nextM" aria-label="เดือนถัดไป">›</button></div>
+    <div class="mbar">
+      <button id="prevM" aria-label="เดือนก่อน">‹</button>
+      <button id="mLabel" title="กลับเดือนนี้">—</button>
+      <button id="nextM" aria-label="เดือนถัดไป">›</button>
+      <button id="todayBtn" title="กลับวันนี้">วันนี้</button>
+    </div>
 
     <section id="tab-schedule" class="pn on">
+      <div id="myScheduleCard">
+        <div class="msc-head"><span>⭐ ตารางของฉัน — <span id="myName"></span></span><small id="myBadge"></small></div>
+        <div class="msc-strip" id="myStrip"></div>
+      </div>
+
       <div style="margin-bottom:8px;display:flex;gap:6px;align-items:stretch">
-        <input type="search" id="search" placeholder="🔍 ค้นหาชื่อหรือ Badge..." autocomplete="off" style="flex:1">
-        <select id="sortMode" style="width:auto;padding:12px 36px 12px 12px;font-size:13px;font-weight:600;min-width:130px">
-          <option value="shift">เรียงตามกะ</option>
-          <option value="badge">เรียงตาม Badge</option>
-          <option value="name">เรียงตามชื่อ</option>
+        <input type="search" id="search" placeholder="🔍 ค้นหาชื่อหรือ Badge..." autocomplete="off" style="flex:1;min-height:44px">
+        <select id="sortMode" style="width:auto;padding:12px 36px 12px 12px;font-size:13px;font-weight:600;min-width:120px">
+          <option value="shift">ตามกะ</option>
+          <option value="badge">ตาม Badge</option>
+          <option value="name">ตามชื่อ</option>
         </select>
       </div>
+
+      <div class="qf" id="qfBar">
+        <button class="qf-chip on" data-qf="all">ทั้งหมด <span class="cnt" id="cntAll">0</span></button>
+        <button class="qf-chip" data-qf="me">⭐ ของฉัน</button>
+        <button class="qf-chip" data-qf="leaving">🔴 ลาวันนี้</button>
+        <button class="qf-chip" data-qf="morning">🌅 เช้า</button>
+        <button class="qf-chip" data-qf="afternoon">☀️ บ่าย</button>
+        <button class="qf-chip" data-qf="night">🌙 ดึก</button>
+        <button class="qf-chip" data-qf="working">🟢 กำลังทำงาน</button>
+      </div>
+
+      <div class="view-toggle">
+        <button class="view-btn active" id="viewMonthBtn" data-view="month">🗓️ เดือน</button>
+        <button class="view-btn" id="viewWeekBtn" data-view="week">📅 สัปดาห์</button>
+        <button class="view-btn" id="viewCardBtn" data-view="card">📋 การ์ด</button>
+      </div>
+
+      <div class="export-bar">
+        <button class="export-btn" id="exportImgBtn"><span>📸</span> บันทึกเป็นรูป</button>
+        <button class="export-btn" id="exportPdfBtn"><span>📄</span> บันทึกเป็น PDF</button>
+      </div>
+
+      <div class="week-nav" id="weekNav">
+        <button id="prevWeekBtn">◀</button>
+        <div id="weekLabel">—</div>
+        <button id="nextWeekBtn">▶</button>
+      </div>
+
       <div class="legend">
         <span class="lg s-morn">เช้า</span>
         <span class="lg s-aft">บ่าย</span>
@@ -240,7 +356,9 @@ service cloud.firestore {
         <span class="lg s-off">หยุด</span>
         <span class="lg" style="background:#fee2e2;color:#dc2626">ลา</span>
       </div>
-      <div class="tw"><table id="sTable"></table></div>
+
+      <div class="tw" id="tableView"><table id="sTable"></table></div>
+      <div class="card-view" id="cardView"></div>
     </section>
 
     <section id="tab-leave" class="pn">
@@ -257,7 +375,7 @@ service cloud.firestore {
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
           <h2 style="margin:0">📋 รายการลา</h2>
-          <button id="toggleAllLeaves" class="btn2" style="width:auto;margin:0;padding:6px 12px;font-size:12px">📜 ดูทั้งหมด</button>
+          <button id="toggleAllLeaves" class="btn2" style="width:auto;margin:0;padding:8px 14px;font-size:12px">📜 ดูทั้งหมด</button>
         </div>
         <div id="lList"></div>
       </div>
@@ -276,15 +394,10 @@ service cloud.firestore {
       <div class="card">
         <h2>➕ เพิ่มพนักงาน</h2>
         <div class="row">
-          <div class="f">
-            <label>Badge No</label>
-            <input id="nBadge" placeholder="26001" maxlength="30" oninput="document.getElementById('nBadgePrev').textContent = this.value.trim().toUpperCase() || '—'">
-            <small style="color:var(--mu);font-size:11px;margin-top:4px;display:block">จะบันทึกเป็น: <code id="nBadgePrev">—</code></small>
-          </div>
+          <div class="f"><label>Badge No</label><input id="nBadge" placeholder="26001" maxlength="30" oninput="document.getElementById('nBadgePrev').textContent=this.value.trim().toUpperCase()||'—'"><small style="color:var(--mu);font-size:11px;margin-top:4px;display:block">จะบันทึกเป็น: <code id="nBadgePrev">—</code></small></div>
           <div class="f"><label>ชื่อ-นามสกุล</label><input id="nName" placeholder="Somchai Jaidee"></div>
         </div>
-        <div class="f"><label>กะเริ่มต้น (5 ทำ / 2 หยุด)</label>
-          <select id="nPat"><option value="N070">เช้า (07–17)</option><option value="N130">บ่าย (13–23)</option><option value="N223">ดึก (22:30–08:30)</option><option value="OFC1">OFC1 (08:30–18:30)</option></select></div>
+        <div class="f"><label>กะเริ่มต้น (5 ทำ/2 หยุด)</label><select id="nPat"><option value="N070">เช้า (07–17)</option><option value="N130">บ่าย (13–23)</option><option value="N223">ดึก (22:30–08:30)</option><option value="OFC1">OFC1 (08:30–18:30)</option></select></div>
         <button class="btn" id="addEmp">➕ เพิ่มพนักงาน</button>
         <button class="btn2" id="seedBtn">🌱 เพิ่มข้อมูลตัวอย่าง 12 คน</button>
         <button class="btn2" id="copyPlan">📋 คัดลอกแผนกะจากเดือนก่อน</button>
@@ -292,17 +405,17 @@ service cloud.firestore {
       <div class="card"><h2>👥 พนักงาน (<span id="eCnt">0</span>) — กด 🔄 เพื่อตั้งแผนกะเดือนนี้</h2><div id="eList"></div></div>
     </section>
 
-    <section id="tab-users" class="pn">
-      <div class="card"><h2>👤 ผู้ใช้ (<span id="uCnt">0</span>)</h2><div id="uList"></div></div>
-    </section>
+    <section id="tab-users" class="pn"><div class="card"><h2>👤 ผู้ใช้ (<span id="uCnt">0</span>)</h2><div id="uList"></div></div></section>
   </main>
 </div>
 
 <div class="ov-bg" id="ovBg"><div class="modal"><button class="x" id="xBtn">✕</button><div id="mBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <script type="module">
-/* ⚠️ วาง firebaseConfig ของคุณที่นี่ */
 const firebaseConfig = {
   apiKey: "AIzaSyB8Mh1_MRVo5PVp25qo1q-gqFlFdfIjpWY",
   authDomain: "roster-amara.firebaseapp.com",
@@ -320,22 +433,13 @@ const ANCHOR = Date.UTC(2026, 9, 1);
 const TD = ["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
 const TDF = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 const TM = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const MONTHS_EN = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 
-const SHIFTS = {
-  OFF1:{label:"หยุด", time:"วันหยุด",       cls:"s-off"},
-  OFC1:{label:"เช้า", time:"08:30–18:30",   cls:"s-morn"},
-  N070:{label:"เช้า", time:"07:00–17:00",   cls:"s-morn"},
-  N130:{label:"บ่าย", time:"13:00–23:00",   cls:"s-aft"},
-  N223:{label:"ดึก",  time:"22:30–08:30",   cls:"s-night"}
-};
-
-// 🆕 v3.9: Sort order (merge N070 + OFC1 as "morning" group for display)
-const SHIFT_ORDER = { N070: 0, OFC1: 0, N130: 1, N223: 2, OFF1: 4 };
-
+const SHIFTS = {OFF1:{label:"หยุด",time:"วันหยุด",cls:"s-off"},OFC1:{label:"เช้า",time:"08:30–18:30",cls:"s-morn"},N070:{label:"เช้า",time:"07:00–17:00",cls:"s-morn"},N130:{label:"บ่าย",time:"13:00–23:00",cls:"s-aft"},N223:{label:"ดึก",time:"22:30–08:30",cls:"s-night"}};
+const SHIFT_ORDER = {N070:0, OFC1:0, N130:1, N223:2, OFF1:4};
 const WORK = ["N070","N130","N223","OFC1"];
 const LTYPES = [{v:"ลาป่วย",i:"🏥"},{v:"ลากิจ",i:"💼"},{v:"ลาพักร้อน",i:"🌴"},{v:"ลานักขัต",i:"🎌"},{v:"อื่นๆ",i:"📌"}];
 
-/* ---------- helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normBadge = s => String(s || "").trim().toUpperCase();
 const validBadge = b => /^[A-Z0-9._\-/]{1,30}$/.test(b);
@@ -355,15 +459,9 @@ function patternOf(e){
   if (e.pattern) return e.pattern;
   return (e.schedule || []).find(s => s !== "OFF1") || "OFF1";
 }
-
 function shiftOf(e, d){
   const ov = e.overrides && e.overrides[dateKey(d)];
   if (ov) return ov;
-  return baseShiftOf(e, d);
-}
-
-/* กะตามแผน/แพทเทิร์น (ไม่รวมการแก้รายวัน) */
-function baseShiftOf(e, d){
   const p = planOf(e);
   if (p){
     if (p.mode === "weekly") return (p.off || []).includes(dow(d)) ? "OFF1" : p.shift;
@@ -374,72 +472,59 @@ function baseShiftOf(e, d){
     const idx = Math.round((Date.UTC(YEAR, MONTH, d) - ANCHOR) / 86400000);
     return ((idx % 7) + 7) % 7 < 5 ? e.pattern : "OFF1";
   }
-  if (Array.isArray(e.schedule) && e.schedule[d - 1] && YEAR === 2026 && MONTH === 9){
-    return e.schedule[d - 1];
-  }
+  if (Array.isArray(e.schedule) && e.schedule[d - 1] && YEAR === 2026 && MONTH === 9) return e.schedule[d - 1];
   const fb = (e.schedule || []).find(s => s !== "OFF1") || "OFF1";
   const idx = Math.round((Date.UTC(YEAR, MONTH, d) - ANCHOR) / 86400000);
   return ((idx % 7) + 7) % 7 < 5 ? fb : "OFF1";
 }
-
-/* หาวันที่ (1–7) ที่เป็น "วันทำงานวันแรกของรอบ 5 ทำ/2 หยุด" ให้ตรงกับที่ตารางแสดงอยู่จริง */
-function cycleStartOf(e){
-  for (let s = 1; s <= 7; s++){
-    let ok = true;
-    for (let d = 1; d <= 7; d++){
-      const want = (((d - s) % 7) + 7) % 7 < 5;
-      if ((baseShiftOf(e, d) !== "OFF1") !== want){ ok = false; break; }
-    }
-    if (ok) return s;
-  }
-  return 1;
-}
-/* วันหยุดประจำสัปดาห์ (อา.=0 … ส.=6) ตามที่ตารางแสดงอยู่ */
-function offDaysOf(e){
-  const off = Array(7).fill(0), tot = Array(7).fill(0);
-  for (let d = 1; d <= DAYS; d++){ tot[dow(d)]++; if (baseShiftOf(e, d) === "OFF1") off[dow(d)]++; }
-  const r = [];
-  for (let i = 0; i < 7; i++) if (tot[i] && off[i] / tot[i] > 0.5) r.push(i);
-  return r.length ? r : [0, 6];
-}
-
-/* 🆕 v3.9: หา shift ที่พนักงานคนนั้นทำบ่อยที่สุดในเดือนที่เลือก */
 function getDominantShift(emp){
   const counts = {};
-  for (let d = 1; d <= DAYS; d++){
-    const s = shiftOf(emp, d);
-    if (s === "OFF1") continue;
-    counts[s] = (counts[s] || 0) + 1;
-  }
+  for (let d = 1; d <= DAYS; d++){ const s = shiftOf(emp, d); if (s === "OFF1") continue; counts[s] = (counts[s] || 0) + 1; }
   const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   return sorted.length ? sorted[0][0] : "OFF1";
 }
+function isWorkingNow(shift){
+  if (shift === "OFF1") return false;
+  const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+  if (shift === "N070" || shift === "OFC1") return h >= 7 && h < 17;
+  if (shift === "N130") return h >= 13 && h < 23;
+  if (shift === "N223") return h >= 22 || h < 8;
+  return false;
+}
 
-/* 🆕 v3.9: เรียงพนักงานตามโหมดที่เลือก (optimized - pre-compute) */
-let sortMode = "shift";
+let sortMode = "shift", quickFilter = "all";
 function sortEmployees(list){
   const arr = [...list];
-  if (sortMode === "badge"){
-    return arr.sort((a, b) => String(a.badge).localeCompare(String(b.badge)));
-  }
-  if (sortMode === "name"){
-    return arr.sort((a, b) => (a.name || "").localeCompare(b.name || "", "th"));
-  }
-  // default: shift → เช้า → บ่าย → ดึก → หยุด
-  // 🐛 v3.9 fix: cache dominant shift per employee (avoid O(n log n) recompute)
-  const shiftCache = new Map();
-  arr.forEach(e => shiftCache.set(String(e.badge), getDominantShift(e)));
+  if (sortMode === "badge") return arr.sort((a, b) => String(a.badge).localeCompare(String(b.badge)));
+  if (sortMode === "name") return arr.sort((a, b) => (a.name || "").localeCompare(b.name || "", "th"));
+  const cache = new Map();
+  arr.forEach(e => cache.set(String(e.badge), getDominantShift(e)));
   return arr.sort((a, b) => {
-    const sa = shiftCache.get(String(a.badge)) || "OFF1";
-    const sb = shiftCache.get(String(b.badge)) || "OFF1";
+    const sa = cache.get(String(a.badge)) || "OFF1", sb = cache.get(String(b.badge)) || "OFF1";
     const oa = SHIFT_ORDER[sa] ?? 99, ob = SHIFT_ORDER[sb] ?? 99;
     if (oa !== ob) return oa - ob;
     return String(a.badge).localeCompare(String(b.badge));
   });
 }
+function applyQuickFilter(list){
+  if (quickFilter === "all") return list;
+  if (quickFilter === "me"){ const myB = getMyBadge()?.toUpperCase(); return list.filter(e => String(e.badge).toUpperCase() === myB); }
+  if (quickFilter === "leaving" || quickFilter === "working"){
+    const now = new Date();
+    const isCurrent = YEAR === now.getFullYear() && MONTH === now.getMonth();
+    if (!isCurrent){ setTimeout(() => { setMonth(now.getFullYear(), now.getMonth()); toast("สลับไปเดือนปัจจุบันแล้ว"); }, 0); return []; }
+    if (TODAY_DAY <= 0) return list;
+    if (quickFilter === "leaving") return list.filter(e => !!findBk(e.badge, TODAY_DAY));
+    return list.filter(e => isWorkingNow(shiftOf(e, TODAY_DAY)));
+  }
+  if (quickFilter === "morning") return list.filter(e => ["N070","OFC1"].includes(getDominantShift(e)));
+  if (quickFilter === "afternoon") return list.filter(e => getDominantShift(e) === "N130");
+  if (quickFilter === "night") return list.filter(e => getDominantShift(e) === "N223");
+  return list;
+}
 
 async function safeGetDoc(ref, retries = 2){
-  const { d } = fb;
+  const {d} = fb;
   for (let i = 0; i <= retries; i++){
     try { return await d.getDoc(ref); }
     catch (e){
@@ -449,14 +534,13 @@ async function safeGetDoc(ref, retries = 2){
     }
   }
 }
-
 function formatDateTime(ts){
   if (!ts) return "—";
   let dt;
   if (ts.toDate) dt = ts.toDate();
   else if (ts.seconds) dt = new Date(ts.seconds * 1000);
   else dt = new Date(ts);
-  return dt.toLocaleString('th-TH', { day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+  return dt.toLocaleString('th-TH', {day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit'});
 }
 function tsSeconds(ts){
   if (!ts) return 0;
@@ -464,19 +548,15 @@ function tsSeconds(ts){
   if (ts.toDate) return ts.toDate().getTime() / 1000;
   return new Date(ts).getTime() / 1000;
 }
-
-/* 🆕 v3.8: ตรวจสิทธิ์จองลา */
 function canBookLeave(badge, day){
   const e = getEmp(badge);
-  if (!e) return { ok: false, msg: "ไม่พบพนักงาน" };
+  if (!e) return {ok: false, msg: "ไม่พบพนักงาน"};
   const now = new Date();
   const curYM = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-  const selYM = monthKey();
-  if (selYM <= curYM) return { ok: true };
-  const p = planOf(e);
-  if (p && p.shift) return { ok: true };
-  if (role === "master") return { ok: true, warn: true, msg: "Master ยังไม่ได้ตั้งแผนกะเดือนนี้ — กดบันทึกต่อเพื่อ Override" };
-  return { ok: false, msg: `ยังไม่ได้จัดตาราง ${TM[MONTH]} ${YEAR} — กรุณารอ Master จัดตารางก่อน` };
+  if (monthKey() <= curYM) return {ok: true};
+  if (planOf(e) && planOf(e).shift) return {ok: true};
+  if (role === "master") return {ok: true, warn: true, msg: "Master ยังไม่ได้ตั้งแผนกะ — Override ได้"};
+  return {ok: false, msg: `ยังไม่ได้จัดตาราง ${TM[MONTH]} ${YEAR} — รอ Master ก่อน`};
 }
 
 let tT;
@@ -485,25 +565,27 @@ function toast(msg, type = "success"){
   clearTimeout(tT); tT = setTimeout(() => el.className = "toast", 3200);
 }
 
-/* ---------- state ---------- */
 let db, auth, fb, cu = null, role = "user";
 let employees = [], allBookings = [], bookings = [], users = [];
 let filter = "", mode = "login", unsubs = [], regP = null, uiInit = false, leaveViewAll = false;
+let viewMode = window.innerWidth < 600 ? "card" : window.innerWidth < 900 ? "week" : "month";
+let weekStart = 1;
+const state = { scrolledToday: false };
 const getEmp = b => employees.find(e => String(e.badge).toUpperCase() === String(b).toUpperCase());
 const findBk = (b, d) => bookings.find(x => String(x.badge).toUpperCase() === String(b).toUpperCase() && Number(x.day) === Number(d));
+function getMyBadge(){ if (!cu) return null; const me = users.find(u => u.id === cu.uid); return me?.badge || emailToBadge(cu.email || ""); }
+function getMyEmployee(){ const b = getMyBadge(); return b ? getEmp(b) : null; }
 
-/* ---------- boot ---------- */
-if (firebaseConfig.apiKey.startsWith("YOUR_")){
-  $("splash").style.display = "none"; $("setupScreen").style.display = "flex";
-} else init();
+if (firebaseConfig.apiKey.startsWith("YOUR_")){ $("splash").style.display = "none"; $("setupScreen").style.display = "flex"; }
+else init();
 
 async function init(){
   const B = "https://www.gstatic.com/firebasejs/10.8.0/";
-  const { initializeApp } = await import(B + "firebase-app.js");
+  const {initializeApp} = await import(B + "firebase-app.js");
   const a = await import(B + "firebase-auth.js");
   const d = await import(B + "firebase-firestore.js");
   const app = initializeApp(firebaseConfig);
-  auth = a.getAuth(app); db = d.getFirestore(app); fb = { a, d };
+  auth = a.getAuth(app); db = d.getFirestore(app); fb = {a, d};
   a.onAuthStateChanged(auth, async u => {
     $("splash").style.display = "none";
     if (u){
@@ -512,38 +594,28 @@ async function init(){
       cu = u;
       try { await ensureUser(u); }
       catch (e){
-        await fb.a.signOut(auth);
-        showAuth();
-        const msg = e.message === "NO_PERMISSION"
-          ? "บัญชีนี้ยังไม่มีสิทธิ์ — ให้ Master เพิ่มรหัสพนักงานก่อน"
-          : "เชื่อมต่อไม่สำเร็จ: " + (e.message || "ไม่ทราบสาเหตุ");
-        authErr(msg);
+        await fb.a.signOut(auth); showAuth();
+        authErr(e.message === "NO_PERMISSION" ? "บัญชีนี้ยังไม่มีสิทธิ์ — ให้ Master เพิ่มรหัสพนักงานก่อน" : "เชื่อมต่อไม่สำเร็จ");
         return;
       }
       showApp(); listen();
     } else {
       cu = null; unlisten(); role = "user";
       employees = []; allBookings = []; bookings = []; users = [];
-      leaveViewAll = false;  // 🐛 v3.9 fix: reset on logout
-      showAuth();
+      leaveViewAll = false; showAuth();
     }
   });
 }
-
 async function ensureUser(u){
-  const { d } = fb, ref = d.doc(db, "users", u.uid);
+  const {d} = fb, ref = d.doc(db, "users", u.uid);
   try {
     const s = await safeGetDoc(ref);
     if (s.exists()){ role = s.data().role || "user"; return; }
-    await d.setDoc(ref, { badge: emailToBadge(u.email), role: "user", createdAt: d.serverTimestamp() });
+    await d.setDoc(ref, {badge: emailToBadge(u.email), role: "user", createdAt: d.serverTimestamp()});
     role = "user";
-  } catch (e){
-    if (e.code === "permission-denied") throw new Error("NO_PERMISSION");
-    throw e;
-  }
+  } catch (e){ if (e.code === "permission-denied") throw new Error("NO_PERMISSION"); throw e; }
 }
 
-/* ---------- auth ---------- */
 function showAuth(){ $("authScreen").style.display = "flex"; $("appScreen").style.display = "none"; setMode("login"); $("aPass").value = ""; }
 function showApp(){
   $("authScreen").style.display = "none"; $("appScreen").style.display = "block";
@@ -563,8 +635,7 @@ const authErr = m => { $("authErr").textContent = m; $("authErr").classList.add(
 $("tglLink").onclick = () => setMode(mode === "login" ? "register" : "login");
 
 async function register(badge, pw, name){
-  const { a, d } = fb;
-  const normed = normBadge(badge);
+  const {a, d} = fb, normed = normBadge(badge);
   if (!validBadge(normed)) throw new Error("INVALID_BADGE");
   const cred = await a.createUserWithEmailAndPassword(auth, badgeToEmail(normed), pw);
   let first = false;
@@ -572,83 +643,66 @@ async function register(badge, pw, name){
     const boot = await safeGetDoc(d.doc(db, "meta", "bootstrap"));
     first = !boot.exists();
     if (!first){
-      try { await d.setDoc(d.doc(db, "users", cred.user.uid), { badge: normed, role: "user", createdAt: d.serverTimestamp() }); }
+      try { await d.setDoc(d.doc(db, "users", cred.user.uid), {badge: normed, role: "user", createdAt: d.serverTimestamp()}); }
       catch (e){ throw e.code === "permission-denied" ? new Error("NO_BADGE") : e; }
       return "user";
     }
     const batch = d.writeBatch(db);
-    batch.set(d.doc(db, "users", cred.user.uid), { badge: normed, role: "master", createdAt: d.serverTimestamp() });
-    batch.set(d.doc(db, "meta", "bootstrap"), { by: cred.user.uid, createdAt: d.serverTimestamp() });
+    batch.set(d.doc(db, "users", cred.user.uid), {badge: normed, role: "master", createdAt: d.serverTimestamp()});
+    batch.set(d.doc(db, "meta", "bootstrap"), {by: cred.user.uid, createdAt: d.serverTimestamp()});
     await batch.commit();
   } catch (e){
     if (e.code === "permission-denied" || e.message === "NO_BADGE") await cred.user.delete().catch(() => {});
     throw e;
   }
-  try {
-    await d.setDoc(d.doc(db, "employees", normed), { badge: normed, name: name || normed, pattern: "N070", schedule: pat5("N070"), createdAt: d.serverTimestamp() });
-  } catch (e){ toast("สร้างพนักงานไม่สำเร็จ เพิ่มเองได้ที่แท็บ 'พนักงาน'", "error"); }
+  try { await d.setDoc(d.doc(db, "employees", normed), {badge: normed, name: name || normed, pattern: "N070", schedule: pat5("N070"), createdAt: d.serverTimestamp()}); }
+  catch (e){ toast("สร้างพนักงานไม่สำเร็จ", "error"); }
   return "master";
 }
-
-const AERR = {
-  "auth/invalid-email":"รูปแบบรหัสไม่ถูกต้อง","auth/user-not-found":"ไม่พบรหัสพนักงานนี้",
-  "auth/wrong-password":"รหัสผ่านไม่ถูกต้อง","auth/invalid-credential":"รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง",
-  "auth/email-already-in-use":"รหัสพนักงานนี้ถูกลงทะเบียนแล้ว","auth/weak-password":"รหัสผ่านอ่อนเกินไป",
-  "auth/too-many-requests":"ลองหลายครั้งเกินไป","auth/network-request-failed":"เครือข่ายขัดข้อง"
-};
+const AERR = {"auth/invalid-email":"รูปแบบรหัสไม่ถูกต้อง","auth/user-not-found":"ไม่พบรหัสพนักงานนี้","auth/wrong-password":"รหัสผ่านไม่ถูกต้อง","auth/invalid-credential":"รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง","auth/email-already-in-use":"รหัสนี้ถูกลงทะเบียนแล้ว","auth/weak-password":"รหัสผ่านอ่อนเกินไป","auth/too-many-requests":"ลองหลายครั้งเกินไป","auth/network-request-failed":"เครือข่ายขัดข้อง"};
 $("authBtn").onclick = async () => {
   const raw = $("aBadge").value.trim(), pw = $("aPass").value, name = $("aName").value.trim();
   const normed = normBadge(raw);
   if (!normed) return authErr("กรุณากรอกรหัสพนักงาน");
-  if (!validBadge(normed)) return authErr("รหัสพนักงานต้องเป็น A-Z, 0-9, ., _, -, / (ไม่เกิน 30 ตัว)");
+  if (!validBadge(normed)) return authErr("รหัสต้องเป็น A-Z, 0-9, ., _, -, / (≤30)");
   if (pw.length < 6) return authErr("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
   const btn = $("authBtn"); btn.disabled = true; btn.textContent = "กำลังดำเนินการ...";
   $("authErr").classList.remove("show");
   try {
     if (mode === "login") await fb.a.signInWithEmailAndPassword(auth, badgeToEmail(normed), pw);
-    else {
-      regP = register(normed, pw, name || normed);
-      const r = await regP;
-      toast(r === "master" ? "ยินดีต้อนรับ Master! เพิ่มพนักงานที่แท็บ 'พนักงาน'" : "สมัครสมาชิกสำเร็จ!");
-    }
+    else { regP = register(normed, pw, name || normed); const r = await regP; toast(r === "master" ? "ยินดีต้อนรับ Master!" : "สมัครสมาชิกสำเร็จ!"); }
   } catch (err){
     if (err.message === "INVALID_BADGE") authErr("รหัสพนักงานไม่ถูกต้อง");
-    else if (err.message === "NO_BADGE") authErr("ไม่พบรหัสพนักงานนี้ — ให้ Master เพิ่มรหัสก่อน");
+    else if (err.message === "NO_BADGE") authErr("ไม่พบรหัสพนักงานนี้ — ให้ Master เพิ่มก่อน");
     else if (err.message === "NO_PERMISSION") authErr("บัญชีนี้ยังไม่มีสิทธิ์");
     else authErr(AERR[err.code] || err.message);
   } finally {
-    regP = null; btn.disabled = false;
-    btn.textContent = mode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก";
+    regP = null; btn.disabled = false; btn.textContent = mode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก";
   }
 };
 ["aBadge","aName","aPass"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("authBtn").click(); }));
 $("logoutBtn").onclick = async () => { if (confirm("ออกจากระบบ?")) await fb.a.signOut(auth); };
 
-/* ---------- realtime ---------- */
 function listen(){
   unlisten();
-  const { d } = fb;
+  const {d} = fb;
   unsubs.push(d.onSnapshot(d.collection(db, "employees"), s => {
-    employees = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => String(a.badge).localeCompare(String(b.badge)));
-    renderSchedule(); fillEmp(); renderEmps(); renderLeaves(); renderSummary(); stats(); updPreview();
+    employees = s.docs.map(x => ({id: x.id, ...x.data()})).sort((a, b) => String(a.badge).localeCompare(String(b.badge)));
+    renderSchedule(); fillEmp(); renderEmps(); renderLeaves(); renderSummary(); stats(); updPreview(); renderMySchedule();
   }, e => toast("อ่านพนักงานไม่สำเร็จ: " + e.message, "error")));
   unsubs.push(d.onSnapshot(d.collection(db, "bookings"), s => {
-    allBookings = s.docs.map(x => ({ id: x.id, ...x.data() }));
-    applyMonth(); renderSchedule(); renderLeaves(); renderSummary(); updPreview();
+    allBookings = s.docs.map(x => ({id: x.id, ...x.data()}));
+    applyMonth(); renderSchedule(); renderLeaves(); renderSummary(); updPreview(); renderMySchedule();
   }, e => toast("อ่านรายการลาไม่สำเร็จ: " + e.message, "error")));
   unsubs.push(d.onSnapshot(d.collection(db, "users"), s => {
-    users = s.docs.map(x => ({ id: x.id, ...x.data() }));
+    users = s.docs.map(x => ({id: x.id, ...x.data()}));
     const me = cu && users.find(u => u.id === cu.uid);
     if (me && me.role !== role){ role = me.role; updRole(); renderLeaves(); updPreview(); }
-    updUser(); renderUsers(); stats();
+    updUser(); renderUsers(); stats(); renderMySchedule(); renderSchedule();
   }, e => toast("อ่านผู้ใช้ไม่สำเร็จ: " + e.message, "error")));
 }
 function unlisten(){ unsubs.forEach(f => { try { f(); } catch (e){} }); unsubs = []; }
-function updUser(){
-  if (!cu) return;
-  const me = users.find(u => u.id === cu.uid), b = (me && me.badge) || emailToBadge(cu.email);
-  $("uId").textContent = b;
-}
+function updUser(){ if (!cu) return; const me = users.find(u => u.id === cu.uid), b = (me && me.badge) || emailToBadge(cu.email); $("uId").textContent = b; }
 function updRole(){
   const r = $("uRole"); r.textContent = role === "master" ? "MASTER" : "USER"; r.className = role === "master" ? "m" : "";
   document.querySelectorAll(".adm").forEach(t => t.classList.toggle("hid", role !== "master"));
@@ -657,52 +711,81 @@ function updRole(){
 const live = () => { $("liveTxt").textContent = navigator.onLine ? "เชื่อมต่อแล้ว" : "ออฟไลน์"; };
 addEventListener("online", live); addEventListener("offline", live);
 
-/* ---------- month ---------- */
 function applyMonth(){ bookings = allBookings.filter(b => (b.year ?? 2026) === YEAR && (b.month ?? 9) === MONTH); }
 function setMonth(y, m){
   YEAR = y; MONTH = m; DAYS = new Date(y, m + 1, 0).getDate();
   TODAY_DAY = (TODAY.getFullYear() === y && TODAY.getMonth() === m) ? TODAY.getDate() : -1;
   $("mLabel").textContent = `${TM[m]} ${y}`;
-  renderSchedule._scrolled = false;
-  applyMonth(); fillDates(); renderSchedule(); renderLeaves(); renderSummary(); renderEmps(); updPreview(); updateLeaveBanner();
+  state.scrolledToday = false;
+  weekStart = TODAY_DAY > 0 ? Math.max(1, TODAY_DAY - 3) : 1;
+  applyMonth(); fillDates(); renderSchedule(); renderLeaves(); renderSummary(); renderEmps(); updPreview(); updateLeaveBanner(); renderMySchedule();
 }
 const shiftMonth = n => { const d = new Date(YEAR, MONTH + n, 1); setMonth(d.getFullYear(), d.getMonth()); };
 $("prevM").onclick = () => shiftMonth(-1);
 $("nextM").onclick = () => shiftMonth(1);
 $("mLabel").onclick = () => setMonth(TODAY.getFullYear(), TODAY.getMonth());
+$("todayBtn").onclick = () => {
+  if (YEAR !== TODAY.getFullYear() || MONTH !== TODAY.getMonth()) setMonth(TODAY.getFullYear(), TODAY.getMonth());
+  else { weekStart = Math.max(1, TODAY_DAY - 3); renderSchedule(); }
+  toast("กลับมาวันนี้แล้ว");
+};
 
-/* ---------- schedule ---------- */
+function renderMySchedule(){
+  const card = $("myScheduleCard"); if (!card) return;
+  const me = getMyEmployee(); if (!me){ card.style.display = "none"; return; }
+  card.style.display = "block";
+  $("myName").textContent = me.name; $("myBadge").textContent = me.badge;
+  const strip = $("myStrip");
+  const startDay = TODAY_DAY > 0 ? TODAY_DAY : 1;
+  const items = [];
+  let shown = 0;
+  for (let d = startDay; d <= DAYS && shown < 14; d++, shown++){
+    const s = shiftOf(me, d), meta = SHIFTS[s] || {label: s, cls: ""};
+    const hasLeave = !!findBk(me.badge, d), isToday = d === TODAY_DAY;
+    let itemClass = "msc-item", shiftLabel = meta.label, shiftCls = meta.cls;
+    if (isToday) itemClass += " today";
+    if (hasLeave){ itemClass += " leave"; shiftLabel = "ลา"; shiftCls = ""; }
+    const dowLabel = isToday ? "วันนี้" : TD[dow(d)];
+    items.push(`<div class="${itemClass}"><div class="msc-dow">${dowLabel}</div><div class="msc-day">${d}</div><div class="msc-shift ${isToday ? "" : shiftCls}" style="${isToday ? "background:rgba(255,255,255,.25);color:#fff" : hasLeave ? "background:#fecaca;color:#dc2626" : ""}">${shiftLabel}</div></div>`);
+  }
+  strip.innerHTML = items.join("") || '<div style="padding:10px;color:var(--mu);font-size:12px">ไม่มีข้อมูล</div>';
+}
+
+function getViewDays(){
+  if (viewMode === "month" || viewMode === "card") return {start: 1, end: DAYS};
+  return {start: weekStart, end: Math.min(weekStart + 6, DAYS)};
+}
 function renderSchedule(){
   const f = filter.trim().toLowerCase();
   let list = employees.filter(e => !f || (e.name || "").toLowerCase().includes(f) || String(e.badge).toLowerCase().includes(f));
-  list = sortEmployees(list);  // 🆕 v3.9: เรียงตามกะ
+  list = applyQuickFilter(list);
+  list = sortEmployees(list);
+  if ($("cntAll")) $("cntAll").textContent = employees.length;
+  const myB = getMyBadge()?.toUpperCase();
+  const {start, end} = getViewDays();
 
   let h = '<thead><tr><th class="sc">พนักงาน</th>';
-  for (let d = 1; d <= DAYS; d++)
-    h += `<th class="${isWE(d) ? "we " : ""}${dow(d) === 1 ? "wk " : ""}${d === TODAY_DAY ? "td" : ""}"><div class="dn">${d}</div><div class="dw">${TD[dow(d)]}</div></th>`;
+  for (let d = start; d <= end; d++)
+    h += `<th class="${isWE(d) ? "we " : ""}${d === TODAY_DAY ? "td" : ""}"><div class="dn">${d}</div><div class="dw">${TD[dow(d)]}</div></th>`;
   h += "</tr></thead><tbody>";
-
-  if (!list.length) h += `<tr><td colspan="${DAYS + 1}" class="empty">ไม่พบพนักงาน${role === "master" ? ' — เพิ่มได้ที่แท็บ "พนักงาน"' : ""}</td></tr>`;
-
-  list.forEach((e, ri) => {
-    // 🆕 v3.9: ป้ายกะหลังชื่อ
+  if (!list.length){
+    const msg = quickFilter !== "all" ? "ไม่พบพนักงานตามตัวกรอง" : `ไม่พบพนักงาน${role === "master" ? ' — เพิ่มได้ที่แท็บ "พนักงาน"' : ""}`;
+    h += `<tr><td colspan="${end - start + 2}" class="empty">${msg}</td></tr>`;
+  }
+  list.forEach(e => {
+    const isMe = myB && String(e.badge).toUpperCase() === myB;
+    const rowCls = isMe ? "my-row" : "";
     const domShift = getDominantShift(e);
-    const shiftLabel = SHIFTS[domShift]?.label || domShift;
-    const shiftCls = SHIFTS[domShift]?.cls || "";
-
-    const isHl = hlBadge === String(e.badge);
-    h += `<tr class="${ri % 2 ? "z" : ""}${isHl ? " hl" : ""}"><td class="sc" data-hl="${esc(e.badge)}"><div class="nm1"><span class="eb">${esc(e.badge)}</span><span class="${shiftCls} sbadge">${esc(shiftLabel)}</span></div><div class="nm2">${esc(e.name)}</div></td>`;
-    for (let d = 1; d <= DAYS; d++){
-      const s = shiftOf(e, d);
-      const hasLeave = !!findBk(e.badge, d);
-      const meta = SHIFTS[s] || { label: s, cls: "" };
-      const isOff = s === "OFF1";
+    const shiftLabel = SHIFTS[domShift]?.label || domShift, shiftCls = SHIFTS[domShift]?.cls || "";
+    h += `<tr class="${rowCls}"><td class="sc"><span class="eb">${esc(e.badge)}</span> ${esc(e.name)} <span class="${shiftCls} sbadge">${esc(shiftLabel)}</span></td>`;
+    for (let d = start; d <= end; d++){
+      const s = shiftOf(e, d), hasLeave = !!findBk(e.badge, d), isOff = s === "OFF1";
+      const meta = SHIFTS[s] || {label: s, cls: ""};
       let display, cls;
       if (hasLeave){ display = "ลา"; cls = "dc lv"; }
       else if (isOff){ display = "หยุด"; cls = "dc s-off"; }
       else { display = meta.label; cls = "dc " + meta.cls; }
-      if (d === TODAY_DAY) cls += " today";
-      if (dow(d) === 1) cls += " wk";
+      if (d === TODAY_DAY){ cls += " today"; if (!hasLeave && !isOff && isWorkingNow(s)) cls += " working"; }
       if (e.overrides && e.overrides[dateKey(d)]) cls += " ov";
       h += `<td class="${cls}" data-b="${esc(e.badge)}" data-d="${d}">${esc(display)}</td>`;
     }
@@ -710,29 +793,69 @@ function renderSchedule(){
   });
   $("sTable").innerHTML = h + "</tbody>";
 
-  if (TODAY_DAY > 0 && !renderSchedule._scrolled){
-    renderSchedule._scrolled = true;
+  if (viewMode === "week"){
+    $("weekLabel").textContent = `${start}–${end} ${TM[MONTH]} ${YEAR}`;
+    $("prevWeekBtn").disabled = weekStart <= 1;
+    $("nextWeekBtn").disabled = weekStart + 7 > DAYS;
+  }
+  if (TODAY_DAY > 0 && !state.scrolledToday && viewMode === "month"){
+    state.scrolledToday = true;
     requestAnimationFrame(() => {
       const th = $("sTable").querySelector("th.td");
-      if (th){
-        const wrapper = th.closest(".tw");
-        if (wrapper) wrapper.scrollLeft = Math.max(0, th.offsetLeft - 150);
-      }
+      if (th){ const w = th.closest(".tw"); if (w) w.scrollLeft = Math.max(0, th.offsetLeft - 150); }
     });
   }
+  renderCardView(list);
 }
-let hlBadge = "";   // แถวพนักงานที่เลือกไฮไลต์ (เส้นนำ)
-$("sTable").onclick = e => {
-  const nm = e.target.closest("td.sc");
-  if (nm){ const b = nm.dataset.hl; hlBadge = hlBadge === b ? "" : b; renderSchedule(); return; }
-  const td = e.target.closest("td.dc");
-  if (td){
-    if (hlBadge !== String(td.dataset.b)){ hlBadge = String(td.dataset.b); renderSchedule(); }
-    openCell(td.dataset.b, Number(td.dataset.d));
-  }
-};
 
-/* ---------- modal ---------- */
+function renderCardView(list){
+  const cv = $("cardView"); if (!cv) return;
+  const myB = getMyBadge()?.toUpperCase();
+  let html = "";
+  for (let d = 1; d <= DAYS; d++){
+    const isToday = d === TODAY_DAY;
+    const dayLeaves = list.filter(e => findBk(e.badge, d));
+    const dayWorking = list.filter(e => { const s = shiftOf(e, d); return s !== "OFF1" && !findBk(e.badge, d); });
+    if (dayLeaves.length === 0 && dayWorking.length === 0 && !isToday) continue;
+    let items = "";
+    dayLeaves.forEach(e => {
+      const bk = findBk(e.badge, d);
+      const isMe = myB && String(e.badge).toUpperCase() === myB;
+      items += `<div class="cv-item lv-item ${isMe ? "me" : ""}"><span class="cv-badge">${esc(e.badge)}</span><span class="cv-name">${esc(e.name)}</span><span class="cv-shift">${esc(bk.type)}</span></div>`;
+    });
+    dayWorking.forEach(e => {
+      const s = shiftOf(e, d), meta = SHIFTS[s] || {label: s, cls: ""};
+      const isMe = myB && String(e.badge).toUpperCase() === myB;
+      items += `<div class="cv-item ${isMe ? "me" : ""}"><span class="cv-badge">${esc(e.badge)}</span><span class="cv-name">${esc(e.name)}</span><span class="cv-shift ${meta.cls}">${meta.label}</span></div>`;
+    });
+    if (!items) items = '<div class="cv-empty">ทุกคนหยุด</div>';
+    html += `<div class="cv-day ${isToday ? "today" : ""}"><div class="cv-head"><span>${isToday ? "🔴 วันนี้ — " : ""}วัน${TDF[dow(d)]}ที่ ${d} ${TM[MONTH]}</span><small>${dayLeaves.length} ลา · ${dayWorking.length} ทำงาน</small></div><div class="cv-items">${items}</div></div>`;
+  }
+  cv.innerHTML = html || '<div class="empty">ไม่มีข้อมูล</div>';
+}
+
+$("sTable").onclick = e => { const td = e.target.closest("td.dc"); if (td) openCell(td.dataset.b, Number(td.dataset.d)); };
+$("qfBar").onclick = e => {
+  const b = e.target.closest(".qf-chip"); if (!b) return;
+  quickFilter = b.dataset.qf;
+  document.querySelectorAll(".qf-chip").forEach(x => x.classList.toggle("on", x === b));
+  renderSchedule();
+};
+$("viewMonthBtn").onclick = () => { viewMode = "month"; updateViewUI(); renderSchedule(); };
+$("viewWeekBtn").onclick = () => { viewMode = "week"; updateViewUI(); renderSchedule(); };
+$("viewCardBtn").onclick = () => { viewMode = "card"; updateViewUI(); renderSchedule(); };
+$("prevWeekBtn").onclick = () => { if (weekStart > 1){ weekStart = Math.max(1, weekStart - 7); renderSchedule(); } };
+$("nextWeekBtn").onclick = () => { if (weekStart + 7 <= DAYS){ weekStart += 7; renderSchedule(); } };
+
+function updateViewUI(){
+  $("viewMonthBtn").classList.toggle("active", viewMode === "month");
+  $("viewWeekBtn").classList.toggle("active", viewMode === "week");
+  $("viewCardBtn").classList.toggle("active", viewMode === "card");
+  $("weekNav").classList.toggle("show", viewMode === "week");
+  $("tableView").style.display = viewMode === "card" ? "none" : "block";
+  $("cardView").classList.toggle("on", viewMode === "card");
+}
+
 function setModal(html){ $("mBody").onclick = null; $("mBody").innerHTML = html; $("ovBg").classList.add("show"); }
 function closeModal(){ $("mBody").onclick = null; $("ovBg").classList.remove("show"); }
 $("xBtn").onclick = closeModal;
@@ -740,24 +863,17 @@ $("ovBg").onclick = e => { if (e.target.id === "ovBg") closeModal(); };
 
 function openCell(badge, day){
   const e = getEmp(badge); if (!e) return;
-  const s = shiftOf(e, day), m = SHIFTS[s] || { label: s, time: "", cls: "" }, bk = findBk(badge, day);
+  const s = shiftOf(e, day), m = SHIFTS[s] || {label: s, time: "", cls: ""}, bk = findBk(badge, day);
   let h = `<div class="mh"><h3>${esc(e.name)}</h3><p>Badge ${esc(e.badge)} · วัน${TDF[dow(day)]}ที่ ${day} ${TM[MONTH]} ${YEAR}</p></div>
     <div class="ms ${m.cls}"><div><b style="font-size:20px">${esc(m.label)}</b><div style="font-size:12.5px">${m.time}</div></div><b>${s === "OFF1" ? "วันหยุด" : "กะทำงาน"}</b></div>`;
   if (bk){
-    h += `<div class="prev warn"><div>
-      <div><b>📝 มีการลาแล้ว:</b> ${esc(bk.type)}${bk.note ? " · " + esc(bk.note) : ""}</div>
-      <div style="font-size:11px;margin-top:4px;color:#92400e">📅 ลงลาเมื่อ: ${esc(formatDateTime(bk.createdAt))}</div>
-    </div></div>`;
+    h += `<div class="prev warn"><div><div><b>📝 มีการลาแล้ว:</b> ${esc(bk.type)}${bk.note ? " · " + esc(bk.note) : ""}</div><div style="font-size:11px;margin-top:4px;color:#92400e">📅 ลงลาเมื่อ: ${esc(formatDateTime(bk.createdAt))}</div></div></div>`;
   }
   if (role === "master"){
-    h += `<label>เปลี่ยนกะวันนี้ (Master)</label><div class="pick" style="margin-bottom:14px">` +
-      [...WORK, "OFF1"].map(x => {
-        const mm = SHIFTS[x];
-        return `<button class="sp ${mm.cls} ${x === s ? "sel" : ""}" data-s="${x}">
-          <div class="sp-lbl">${mm.label}</div>
-          ${x !== "OFF1" ? `<div class="sp-time">${mm.time}</div>` : ""}
-        </button>`;
-      }).join("") +
+    const isOverride = e.overrides && e.overrides[dateKey(day)];
+    if (isOverride) h += `<div class="prev" style="background:#f5f3ff;border-color:#c4b5fd;font-size:12px;padding:10px;margin-bottom:10px">🔧 <b>Override:</b> กำลังใช้ <b>${esc(SHIFTS[isOverride]?.label || isOverride)}</b></div>`;
+    h += `<label>เปลี่ยนกะวันนี้</label><div class="pick" style="margin-bottom:14px">` +
+      [...WORK, "OFF1"].map(x => { const mm = SHIFTS[x]; return `<button class="sp ${mm.cls} ${x === s ? "sel" : ""}" data-s="${x}"><div class="sp-lbl">${mm.label}</div>${x !== "OFF1" ? `<div class="sp-time">${mm.time}</div>` : ""}</button>`; }).join("") +
       `<button class="sp" data-s="__reset"><div class="sp-lbl">↺</div><div class="sp-time">ตามแผน</div></button></div>`;
   }
   h += `<button class="btn" id="bookBtn">＋ จองวันลาวันนี้</button>`;
@@ -766,14 +882,11 @@ function openCell(badge, day){
   $("bookBtn").onclick = () => { closeModal(); switchTab("leave"); $("lEmp").value = e.badge; $("lDate").value = day; updPreview(); };
 }
 async function setOverride(badge, day, val){
-  const { d } = fb;
-  try {
-    await d.updateDoc(d.doc(db, "employees", String(badge)), { ["overrides." + dateKey(day)]: val === "__reset" ? d.deleteField() : val });
-    toast("อัปเดตกะแล้ว");
-  } catch (err){ toast("บันทึกไม่สำเร็จ: " + err.message, "error"); }
+  const {d} = fb;
+  try { await d.updateDoc(d.doc(db, "employees", String(badge)), {["overrides." + dateKey(day)]: val === "__reset" ? d.deleteField() : val}); toast(val === "__reset" ? "ล้าง override แล้ว" : "อัปเดตกะแล้ว"); }
+  catch (err){ toast("บันทึกไม่สำเร็จ: " + err.message, "error"); }
 }
 
-/* ---------- leave form ---------- */
 function fillEmp(){
   const sel = $("lEmp"), cur = sel.value;
   sel.innerHTML = '<option value="">— เลือกพนักงาน —</option>' + employees.map(e => `<option value="${esc(e.badge)}">${esc(e.badge)} — ${esc(e.name)}</option>`).join("");
@@ -781,56 +894,31 @@ function fillEmp(){
 }
 function fillDates(){
   const sel = $("lDate"), cur = sel.value;
-  sel.innerHTML = '<option value="">— เลือกวันที่ —</option>' + Array.from({ length: DAYS }, (_, i) => `<option value="${i + 1}">${i + 1} ${TM[MONTH]} (${TD[dow(i + 1)]})</option>`).join("");
+  sel.innerHTML = '<option value="">— เลือกวันที่ —</option>' + Array.from({length: DAYS}, (_, i) => `<option value="${i + 1}">${i + 1} ${TM[MONTH]} (${TD[dow(i + 1)]})</option>`).join("");
   if (cur && Number(cur) <= DAYS) sel.value = cur;
 }
-
 function updateLeaveBanner(){
   const b = $("leaveBanner"); if (!b) return;
-  const now = new Date();
-  const curYM = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-  const selYM = monthKey();
-  if (selYM <= curYM){ b.style.display = "none"; return; }
-  const withPlan = employees.filter(e => planOf(e) && planOf(e).shift).length;
-  const total = employees.length;
+  const now = new Date(), curYM = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+  if (monthKey() <= curYM){ b.style.display = "none"; return; }
+  const withPlan = employees.filter(e => planOf(e) && planOf(e).shift).length, total = employees.length;
   if (withPlan === total){ b.style.display = "none"; return; }
   b.style.display = "block";
-  if (withPlan === 0){
-    b.style.background = "#fef2f2"; b.style.color = "#991b1b";
-    b.innerHTML = `🔒 <b>${TM[MONTH]} ${YEAR} ยังไม่ได้จัดตารางกะ</b><br><span style="font-size:11.5px">กรุณารอ Master ตั้งแผนกะของเดือนนี้ก่อน — หลังจากนั้นจึงจะจองลาได้</span>`;
-  } else {
-    b.style.background = "#fffbeb"; b.style.color = "#92400e";
-    b.innerHTML = `⚠️ <b>${TM[MONTH]} ${YEAR} จัดตารางแล้ว ${withPlan}/${total} คน</b><br><span style="font-size:11.5px">พนักงานที่ยังไม่มีแผนกะจะจองลาไม่ได้</span>`;
-  }
+  if (withPlan === 0){ b.style.background = "#fef2f2"; b.style.color = "#991b1b"; b.innerHTML = `🔒 <b>${TM[MONTH]} ${YEAR} ยังไม่ได้จัดตารางกะ</b><br><span style="font-size:11.5px">รอ Master ตั้งแผนกะก่อน</span>`; }
+  else { b.style.background = "#fffbeb"; b.style.color = "#92400e"; b.innerHTML = `⚠️ <b>จัดตารางแล้ว ${withPlan}/${total} คน</b><br><span style="font-size:11.5px">พนักงานที่ยังไม่มีแผนจองลาไม่ได้</span>`; }
 }
-
 function updPreview(){
   const box = $("lPrev"), b = $("lEmp").value, d = Number($("lDate").value);
   box.className = "prev";
   if (!b || !d){ box.textContent = "เลือกพนักงานและวันที่เพื่อดูกะ"; updateLeaveBanner(); return; }
   const e = getEmp(b); if (!e){ box.textContent = "ไม่พบพนักงาน"; return; }
-  const chk = canBookLeave(b, d);
-  const s = shiftOf(e, d), m = SHIFTS[s] || { label: s, time: "", cls: "" };
-
-  if (!chk.ok){
-    box.classList.add("warn");
-    box.innerHTML = `<div style="flex:1">
-      <div style="font-weight:800;color:#b45309">🔒 ยังจองไม่ได้</div>
-      <div style="font-size:12px;color:#92400e;margin-top:3px">${esc(chk.msg)}</div>
-    </div>`;
-    updateLeaveBanner(); return;
-  }
-
-  let h = `<span class="pc ${m.cls}">${esc(m.label)}</span>
-    <div style="flex:1">
-      <b>${m.time}</b>
-      <div style="font-size:11px;color:var(--mu)">กะของ ${esc(e.name)}</div>
-    </div>`;
+  const chk = canBookLeave(b, d), s = shiftOf(e, d), m = SHIFTS[s] || {label: s, time: "", cls: ""};
+  if (!chk.ok){ box.classList.add("warn"); box.innerHTML = `<div style="flex:1"><div style="font-weight:800;color:#b45309">🔒 ยังจองไม่ได้</div><div style="font-size:12px;color:#92400e;margin-top:3px">${esc(chk.msg)}</div></div>`; updateLeaveBanner(); return; }
+  let h = `<span class="pc ${m.cls}">${esc(m.label)}</span><div style="flex:1"><b>${m.time}</b><div style="font-size:11px;color:var(--mu)">กะของ ${esc(e.name)}</div></div>`;
   if (findBk(b, d)){ box.classList.add("warn"); h += `<span style="color:#b45309;font-weight:700">⚠️ จองแล้ว</span>`; }
   else if (s === "OFF1"){ box.classList.add("warn"); h += `<span style="color:#b45309;font-weight:700">⚠️ หยุด</span>`; }
   else if (chk.warn){ box.classList.add("warn"); h += `<span style="color:#b45309;font-weight:700;font-size:11px">⚠️ ยังไม่จัดตาราง</span>`; }
-  box.innerHTML = h;
-  updateLeaveBanner();
+  box.innerHTML = h; updateLeaveBanner();
 }
 $("lEmp").onchange = $("lDate").onchange = updPreview;
 $("lType").innerHTML = LTYPES.map(t => `<option value="${t.v}">${t.i} ${t.v}</option>`).join("");
@@ -844,26 +932,21 @@ $("leaveForm").onsubmit = async ev => {
   const chk = canBookLeave(b, day);
   if (!chk.ok) return toast(chk.msg, "error");
   if (chk.warn && !confirm(chk.msg + "\n\nยืนยันบันทึกหรือไม่?")) return;
-  if (shiftOf(e, day) === "OFF1" && !confirm("วันนี้เป็นวันหยุดของพนักงาน ต้องการจองลาต่อหรือไม่?")) return;
+  if (shiftOf(e, day) === "OFF1" && !confirm("วันนี้เป็นวันหยุด — ต้องการลาต่อหรือไม่?")) return;
   const btn = $("lBtn"); btn.disabled = true; btn.textContent = "กำลังบันทึก...";
   try {
-    const { d } = fb;
-    await d.addDoc(d.collection(db, "bookings"), { badge: e.badge, name: e.name, year: YEAR, month: MONTH, day, type, note, createdBy: cu.uid, createdAt: d.serverTimestamp() });
+    const {d} = fb;
+    await d.addDoc(d.collection(db, "bookings"), {badge: e.badge, name: e.name, year: YEAR, month: MONTH, day, type, note, createdBy: cu.uid, createdAt: d.serverTimestamp()});
     toast(`บันทึกการลาของ ${e.name} วันที่ ${day} แล้ว`);
     ev.target.reset(); updPreview();
   } catch (err){ toast("บันทึกไม่สำเร็จ: " + err.message, "error"); }
   finally { btn.disabled = false; btn.textContent = "✓ บันทึกการลา"; }
 };
 
-/* ---------- leave list ---------- */
 function renderLeaves(){
   const c = $("lList");
   const list = leaveViewAll ? allBookings : bookings;
-  if (!list.length){
-    c.innerHTML = `<div class="empty">📭 ${leaveViewAll ? "ยังไม่มีการลาในระบบ" : "ยังไม่มีการลาในเดือนนี้"}</div>`;
-    return;
-  }
-
+  if (!list.length){ c.innerHTML = `<div class="empty">📭 ${leaveViewAll ? "ยังไม่มีการลาในระบบ" : "ยังไม่มีการลาในเดือนนี้"}</div>`; return; }
   const sorted = [...list].sort((a, b) => {
     if (!leaveViewAll && a.day !== b.day) return a.day - b.day;
     if (leaveViewAll){
@@ -873,75 +956,34 @@ function renderLeaves(){
     }
     return tsSeconds(a.createdAt) - tsSeconds(b.createdAt);
   });
-
   const groups = {};
   sorted.forEach(b => {
-    const key = leaveViewAll
-      ? `${b.year || 2026}-${String(b.month ?? 9).padStart(2,"0")}-${String(b.day).padStart(2,"0")}`
-      : String(b.day);
+    const key = leaveViewAll ? `${b.year || 2026}-${String(b.month ?? 9).padStart(2,"0")}-${String(b.day).padStart(2,"0")}` : String(b.day);
     if (!groups[key]) groups[key] = [];
     groups[key].push(b);
   });
-
-  const keys = Object.keys(groups).sort((a, b) => {
-    if (leaveViewAll) return a.localeCompare(b);
-    return Number(a) - Number(b);
-  });
-
-  let html = `<div style="font-size:11.5px;color:var(--mu);margin-bottom:10px;padding:8px 10px;background:#f8fafc;border-radius:8px;line-height:1.6">
-    💡 <b>หมายเลขในวงกลม = ลำดับการลงลา</b> (คนที่ 1 = ลาก่อน)<br>
-    📅 แสดงเวลาที่ลงลาเพื่อตรวจสอบย้อนหลัง
-  </div>`;
-
+  const keys = Object.keys(groups).sort((a, b) => leaveViewAll ? a.localeCompare(b) : Number(a) - Number(b));
+  let html = `<div style="font-size:11.5px;color:var(--mu);margin-bottom:10px;padding:8px 10px;background:#f8fafc;border-radius:8px;line-height:1.6">💡 <b>หมายเลข = ลำดับการลงลา</b><br>📅 แสดงเวลาที่ลงลาเพื่อตรวจสอบย้อนหลัง</div>`;
   keys.forEach(key => {
-    const items = groups[key];
-    const firstB = items[0];
-    const dayNum = firstB.day;
+    const items = groups[key], firstB = items[0], dayNum = firstB.day;
     let headerLabel;
-    if (leaveViewAll){
-      const m = firstB.month ?? 9, y = firstB.year ?? 2026;
-      const dt = new Date(y, m, dayNum);
-      headerLabel = `วัน${TDF[dt.getDay()]}ที่ ${dayNum} ${TM[m]} ${y}`;
-    } else {
-      headerLabel = `วัน${TDF[dow(dayNum)]}ที่ ${dayNum} ${TM[MONTH]} ${YEAR}`;
-    }
-    const multi = items.length > 1;
-    html += `<div class="day-group ${multi ? "multi" : ""}">
-      <span>${esc(headerLabel)}</span>
-      <span style="font-size:11px">${items.length} คนลา</span>
-    </div>`;
-
+    if (leaveViewAll){ const m = firstB.month ?? 9, y = firstB.year ?? 2026; const dt = new Date(y, m, dayNum); headerLabel = `วัน${TDF[dt.getDay()]}ที่ ${dayNum} ${TM[m]} ${y}`; }
+    else { headerLabel = `วัน${TDF[dow(dayNum)]}ที่ ${dayNum} ${TM[MONTH]} ${YEAR}`; }
+    html += `<div class="day-group ${items.length > 1 ? "multi" : ""}"><span>${esc(headerLabel)}</span><span style="font-size:11px">${items.length} คนลา</span></div>`;
     items.forEach((b, idx) => {
       const e = getEmp(b.badge);
       const shift = e ? shiftOf(e, b.day) : "—";
       const shiftLabel = e ? (SHIFTS[shift]?.label || shift) : "—";
       const can = role === "master" || (cu && b.createdBy === cu.uid);
-      const priority = idx + 1;
-      const bookedDate = formatDateTime(b.createdAt);
-      html += `<div class="item">
-        <div class="pnum ${priority === 1 ? "p1" : "pn"}" title="ลำดับการลงลา">${priority}</div>
-        <div class="i">
-          <div class="t">${esc(b.name)} <span class="eb">${esc(b.badge)}</span></div>
-          <div class="m"><span class="tp">${esc(b.type)}</span> · กะ: ${esc(shiftLabel)}</div>
-          <div class="m" style="color:#059669;font-size:11px">📅 ลงลา: ${esc(bookedDate)}</div>
-          ${b.note ? `<div class="m">📝 ${esc(b.note)}</div>` : ""}
-        </div>
-        ${can ? `<button class="ib" data-id="${esc(b.id)}">🗑</button>` : ""}
-      </div>`;
+      html += `<div class="item"><div class="pnum ${idx === 0 ? "p1" : "pn"}" title="ลำดับ">${idx + 1}</div><div class="i"><div class="t">${esc(b.name)} <span class="eb">${esc(b.badge)}</span></div><div class="m"><span class="tp">${esc(b.type)}</span> · กะ: ${esc(shiftLabel)}</div><div class="m" style="color:#059669;font-size:11px">📅 ลงลา: ${esc(formatDateTime(b.createdAt))}</div>${b.note ? `<div class="m">📝 ${esc(b.note)}</div>` : ""}</div>${can ? `<button class="ib" data-id="${esc(b.id)}">🗑</button>` : ""}</div>`;
     });
   });
-
   if (!leaveViewAll){
     const other = allBookings.filter(b => !bookings.includes(b));
-    if (other.length){
-      html += `<div style="margin-top:14px;padding:10px;background:#f1f5f9;border-radius:10px;font-size:12px;color:var(--mu);text-align:center">
-        📋 มีการลาในเดือนอื่นอีก ${other.length} รายการ — กด "ดูทั้งหมด" หรือเปลี่ยนเดือน
-      </div>`;
-    }
+    if (other.length) html += `<div style="margin-top:14px;padding:10px;background:#f1f5f9;border-radius:10px;font-size:12px;color:var(--mu);text-align:center">📋 มีการลาในเดือนอื่นอีก ${other.length} รายการ — กด "ดูทั้งหมด"</div>`;
   }
   c.innerHTML = html;
 }
-
 $("toggleAllLeaves").onclick = () => {
   leaveViewAll = !leaveViewAll;
   const btn = $("toggleAllLeaves");
@@ -951,48 +993,40 @@ $("toggleAllLeaves").onclick = () => {
   btn.style.border = leaveViewAll ? "1px solid var(--p)" : "1px solid var(--bd)";
   renderLeaves();
 };
-
 $("lList").onclick = async e => {
   const b = e.target.closest("[data-id]"); if (!b || !confirm("ลบรายการลานี้?")) return;
-  try { const { d } = fb; await d.deleteDoc(d.doc(db, "bookings", b.dataset.id)); toast("ลบแล้ว"); }
+  try { const {d} = fb; await d.deleteDoc(d.doc(db, "bookings", b.dataset.id)); toast("ลบแล้ว"); }
   catch (err){ toast("ลบไม่สำเร็จ: " + err.message, "error"); }
 };
 
-/* ---------- summary ---------- */
 function renderSummary(){
-  const rows = employees.map(e => ({ e, c: {}, t: 0 })), map = Object.fromEntries(rows.map(r => [String(r.e.badge).toUpperCase(), r]));
+  const rows = employees.map(e => ({e, c: {}, t: 0})), map = Object.fromEntries(rows.map(r => [String(r.e.badge).toUpperCase(), r]));
   bookings.forEach(b => { const r = map[String(b.badge).toUpperCase()]; if (r){ r.c[b.type] = (r.c[b.type] || 0) + 1; r.t++; } });
   const max = Math.max(1, ...rows.map(r => r.t)), tc = {};
   bookings.forEach(b => tc[b.type] = (tc[b.type] || 0) + 1);
   const top = Object.entries(tc).sort((a, b) => b[1] - a[1])[0];
   $("sTot").textContent = bookings.length; $("sEmp").textContent = rows.filter(r => r.t).length; $("sTop").textContent = top ? top[0] : "—";
-  $("sGrid").innerHTML = rows.map(r => `<div class="card" style="margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px"><span class="eb">${esc(r.e.badge)}</span> ${esc(r.e.name)}</b><b style="color:var(--pd)">${r.t ? r.t + " วัน" : "—"}</b></div>
-    <div class="tc">${LTYPES.map(t => `<span class="${r.c[t.v] ? "on" : ""}">${t.i} ${t.v.replace("ลา", "")}${r.c[t.v] ? " " + r.c[t.v] : ""}</span>`).join("")}</div>
-    <div class="bar"><div style="width:${r.t / max * 100}%"></div></div></div>`).join("");
+  $("sGrid").innerHTML = rows.map(r => `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px"><span class="eb">${esc(r.e.badge)}</span> ${esc(r.e.name)}</b><b style="color:var(--pd)">${r.t ? r.t + " วัน" : "—"}</b></div><div class="tc">${LTYPES.map(t => `<span class="${r.c[t.v] ? "on" : ""}">${t.i} ${t.v.replace("ลา", "")}${r.c[t.v] ? " " + r.c[t.v] : ""}</span>`).join("")}</div><div class="bar"><div style="width:${r.t / max * 100}%"></div></div></div>`).join("");
 }
 function stats(){ $("eCnt").textContent = employees.length; $("uCnt").textContent = users.length; }
 
-/* ---------- master: employees ---------- */
 function renderEmps(){
   const c = $("eList");
   if (!employees.length){ c.innerHTML = '<div class="empty">ยังไม่มีพนักงาน</div>'; return; }
   c.innerHTML = employees.map(e => {
-    const w = Array.from({ length: DAYS }, (_, i) => shiftOf(e, i + 1)).filter(s => s !== "OFF1").length;
-    const p = planOf(e), pt = p ? (p.mode === "weekly" ? "หยุด " + (p.off || []).map(i => TD[i]).join(" ") : "รอบเริ่มวันที่ " + (p.start || 1)) : "ค่าเริ่มต้น";
-    return `<div class="item"><span class="eb">${esc(e.badge)}</span><div class="i"><div class="t">${esc(e.name)}</div>
-      <div class="m">${esc(SHIFTS[patternOf(e)]?.label || patternOf(e))} · ${w} ทำงาน/${DAYS - w} หยุด · ${pt}</div></div>
-      <button class="ib" data-pat="${esc(e.badge)}" title="แผนกะเดือนนี้">🔄</button>
-      <button class="ib" data-del="${esc(e.badge)}" title="ลบ">🗑</button></div>`;
+    const w = Array.from({length: DAYS}, (_, i) => shiftOf(e, i + 1)).filter(s => s !== "OFF1").length;
+    const p = planOf(e), pt = p ? (p.mode === "weekly" ? "หยุด " + (p.off || []).map(i => TD[i]).join(" ") : "รอบเริ่ม " + (p.start || 1)) : "ค่าเริ่มต้น";
+    const hasPlan = p ? "✅" : "⚠️";
+    return `<div class="item"><span class="eb">${esc(e.badge)}</span><div class="i"><div class="t">${esc(e.name)}</div><div class="m">${hasPlan} ${esc(SHIFTS[patternOf(e)]?.label || patternOf(e))} · ${w} ทำงาน/${DAYS - w} หยุด · ${pt}</div></div><button class="ib" data-pat="${esc(e.badge)}" title="แผนกะเดือนนี้">🔄</button><button class="ib" data-del="${esc(e.badge)}" title="ลบ">🗑</button></div>`;
   }).join("");
 }
 $("eList").onclick = async ev => {
   const p = ev.target.closest("[data-pat]"); if (p) return openPlan(p.dataset.pat);
   const x = ev.target.closest("[data-del]"); if (!x) return;
   const badge = x.dataset.del, e = getEmp(badge), rel = allBookings.filter(b => String(b.badge).toUpperCase() === String(badge).toUpperCase());
-  if (!confirm(`ลบพนักงาน "${e ? e.name : badge}" (${badge})?\n${rel.length ? "จะลบรายการลา " + rel.length + " รายการด้วย" : "ไม่มีรายการลา"}\n(บัญชีผู้ใช้จะยังอยู่)`)) return;
+  if (!confirm(`ลบพนักงาน "${e ? e.name : badge}" (${badge})?\n${rel.length ? "จะลบรายการลา " + rel.length + " รายการด้วย" : "ไม่มีรายการลา"}`)) return;
   try {
-    const { d } = fb, batch = d.writeBatch(db);
+    const {d} = fb, batch = d.writeBatch(db);
     rel.forEach(b => batch.delete(d.doc(db, "bookings", b.id)));
     batch.delete(d.doc(db, "employees", String(badge)));
     await batch.commit(); toast("ลบพนักงานแล้ว");
@@ -1000,18 +1034,15 @@ $("eList").onclick = async ev => {
 };
 
 $("addEmp").onclick = async () => {
-  const raw = $("nBadge").value.trim();
-  const badge = normBadge(raw);
-  const name = $("nName").value.trim();
-  const pat = $("nPat").value;
+  const raw = $("nBadge").value.trim(), badge = normBadge(raw), name = $("nName").value.trim(), pat = $("nPat").value;
   if (!badge || !name) return toast("กรอก Badge และชื่อ", "error");
-  if (!validBadge(badge)) return toast("Badge ต้องเป็น A-Z, 0-9, ., _, -, / (ไม่เกิน 30 ตัว)", "error");
+  if (!validBadge(badge)) return toast("Badge ไม่ถูกต้อง (A-Z, 0-9, ., _, -, /)", "error");
   if (getEmp(badge)) return toast("Badge นี้มีอยู่แล้ว", "error");
   if (raw !== badge && !confirm(`"${raw}" จะถูกบันทึกเป็น "${badge}"\nดำเนินการต่อ?`)) return;
   const btn = $("addEmp"); btn.disabled = true;
   try {
-    const { d } = fb;
-    await d.setDoc(d.doc(db, "employees", badge), { badge, name, pattern: pat, schedule: pat5(pat), createdAt: d.serverTimestamp() });
+    const {d} = fb;
+    await d.setDoc(d.doc(db, "employees", badge), {badge, name, pattern: pat, schedule: pat5(pat), createdAt: d.serverTimestamp()});
     toast(`เพิ่ม ${name} แล้ว`);
     $("nBadge").value = $("nName").value = ""; $("nBadgePrev").textContent = "—";
   } catch (err){ toast("เพิ่มไม่สำเร็จ: " + err.message, "error"); }
@@ -1020,57 +1051,38 @@ $("addEmp").onclick = async () => {
 
 $("seedBtn").onclick = async () => {
   if (employees.length && !confirm(`มีพนักงานอยู่แล้ว ${employees.length} คน เพิ่มตัวอย่าง (ไม่ทับซ้ำ)?`)) return;
-  const S = [["24019","Anon Lalee","N070"],["24021","Adisak Bureetan","OFC1"],["22071","Sriraphop Srewiraj","OFC1"],["22055","Witsanu Boonjerd","OFC1"],
-    ["23030","Chanchai Pachen","OFC1"],["23018","Sitthichok Malaitong","OFC1"],["25008","Nopparatchai Charangram","OFC1"],["25022","Montharat Wongchampa","OFC1"],
-    ["22031","Noppon Pengnaren","N130"],["24029","Autthapol Kakpetch","N130"],["22032","Naruebase Setthebut","N223"],["25009","Nutdanai Kaojareon","N223"]]
-    .filter(s => !getEmp(s[0]));
+  const S = [["24019","Anon Lalee","N070"],["24021","Adisak Bureetan","OFC1"],["22071","Sriraphop Srewiraj","OFC1"],["22055","Witsanu Boonjerd","OFC1"],["23030","Chanchai Pachen","OFC1"],["23018","Sitthichok Malaitong","OFC1"],["25008","Nopparatchai Charangram","OFC1"],["25022","Montharat Wongchampa","OFC1"],["22031","Noppon Pengnaren","N130"],["24029","Autthapol Kakpetch","N130"],["22032","Naruebase Setthebut","N223"],["25009","Nutdanai Kaojareon","N223"]].filter(s => !getEmp(s[0]));
   if (!S.length) return toast("มีครบแล้ว", "error");
   try {
-    const { d } = fb, batch = d.writeBatch(db);
-    S.forEach(([badge, name, pattern]) => {
-      const normed = normBadge(badge);
-      batch.set(d.doc(db, "employees", normed), { badge: normed, name, pattern, schedule: pat5(pattern), createdAt: d.serverTimestamp() });
-    });
+    const {d} = fb, batch = d.writeBatch(db);
+    S.forEach(([badge, name, pattern]) => { const normed = normBadge(badge); batch.set(d.doc(db, "employees", normed), {badge: normed, name, pattern, schedule: pat5(pattern), createdAt: d.serverTimestamp()}); });
     await batch.commit(); toast(`เพิ่ม ${S.length} คนแล้ว`);
   } catch (err){ toast("เพิ่มไม่สำเร็จ: " + err.message, "error"); }
 };
 
-/* ---------- master: monthly plan ---------- */
 function openPlan(badge){
   const emp = getEmp(badge); if (!emp) return;
-  const ym = monthKey(), cur = planOf(emp) || { shift: patternOf(emp), mode: "cycle", start: cycleStartOf(emp), off: offDaysOf(emp) };
+  const ym = monthKey(), cur = planOf(emp) || {shift: patternOf(emp), mode: "cycle", start: 1};
   const ovKeys = Object.keys(emp.overrides || {}).filter(k => k.startsWith(ym));
   const ovCount = ovKeys.length;
-  const st = { shift: cur.shift, mode: cur.mode || "cycle", off: [...(cur.off || [0, 6])], start: cur.start || 1, tg: new Set([String(emp.badge)]) };
+  const st = {shift: cur.shift, mode: cur.mode || "cycle", off: [...(cur.off || [0, 6])], start: cur.start || 1, tg: new Set([String(emp.badge)]), clearOv: true};
   const draw = () => {
     const sel = $("pStart"); if (sel) st.start = Number(sel.value);
     $("mBody").innerHTML = `
       <div class="mh"><h3>แผนกะ ${TM[MONTH]} ${YEAR}</h3><p>${esc(emp.name)}</p></div>
-      ${ovCount > 0 ? `<div class="prev warn" style="font-size:12px;margin-bottom:12px">⚠️ มีการแก้รายวัน ${ovCount} วันในเดือนนี้ — จะถามตอน save</div>` : ""}
+      ${ovCount > 0 ? `<div class="prev warn" style="font-size:12px;margin-bottom:12px">⚠️ มีการแก้รายวัน ${ovCount} วัน</div>` : ""}
       <label>กะ</label>
-      <div class="pick">${WORK.map(s => {
-        const m = SHIFTS[s];
-        return `<button class="sp ${m.cls} ${s === st.shift ? "sel" : ""}" data-s="${s}">
-          <div class="sp-lbl">${m.label}</div>
-          <div class="sp-time">${m.time}</div>
-        </button>`;
-      }).join("")}</div>
+      <div class="pick">${WORK.map(s => { const m = SHIFTS[s]; return `<button class="sp ${m.cls} ${s === st.shift ? "sel" : ""}" data-s="${s}"><div class="sp-lbl">${m.label}</div><div class="sp-time">${m.time}</div></button>`; }).join("")}</div>
       <label style="margin-top:14px">รูปแบบวันหยุด</label>
-      <div class="cr">
-        <button class="tg ${st.mode === "weekly" ? "sel" : ""}" data-m="weekly">ตามวันในสัปดาห์</button>
-        <button class="tg ${st.mode === "cycle" ? "sel" : ""}" data-m="cycle">รอบ 5 ทำ/2 หยุด</button>
-      </div>
-      ${st.mode === "weekly"
-        ? `<label style="margin-top:14px">วันหยุด (แตะเพื่อเลือก)</label><div class="cr">${TD.map((n, i) => `<button class="tg ${st.off.includes(i) ? "sel" : ""}" data-d="${i}">${n}</button>`).join("")}</div>`
-        : `<label style="margin-top:14px">วันทำงานวันแรกของรอบ <small style="color:var(--mu);font-weight:400">(5 ทำ 2 หยุด)</small></label><select id="pStart">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${st.start === i + 1 ? "selected" : ""}>${i + 1} ${TM[MONTH]}</option>`).join("")}</select>`}
+      <div class="cr"><button class="tg ${st.mode === "weekly" ? "sel" : ""}" data-m="weekly">ตามวันในสัปดาห์</button><button class="tg ${st.mode === "cycle" ? "sel" : ""}" data-m="cycle">รอบ 5 ทำ/2 หยุด</button></div>
+      ${st.mode === "weekly" ? `<label style="margin-top:14px">วันหยุด (แตะเลือก)</label><div class="cr">${TD.map((n, i) => `<button class="tg ${st.off.includes(i) ? "sel" : ""}" data-d="${i}">${n}</button>`).join("")}</div>` : `<label style="margin-top:14px">วันทำงานแรกของรอบ <small style="color:var(--mu);font-weight:400">(5 ทำ 2 หยุด)</small></label><select id="pStart">${Array.from({length: 7}, (_, i) => `<option value="${i + 1}" ${st.start === i + 1 ? "selected" : ""}>${i + 1} ${TM[MONTH]}</option>`).join("")}</select>`}
       <label style="margin-top:14px">ใช้กับพนักงาน</label>
-      <div class="cr" style="margin-bottom:6px">
-        <button class="tg" data-all="1">✓ ทั้งหมด</button>
-        <button class="tg" data-none="1">✗ ยกเลิกทั้งหมด</button>
-      </div>
+      <div class="cr" style="margin-bottom:6px"><button class="tg" data-all="1">✓ ทั้งหมด</button><button class="tg" data-none="1">✗ ยกเลิก</button></div>
       <div class="cr">${employees.map(e => `<button class="tg ${st.tg.has(String(e.badge)) ? "sel" : ""}" data-t="${esc(e.badge)}">${esc(e.badge)}</button>`).join("")}</div>
+      ${ovCount > 0 ? `<label class="ov-check" style="margin-top:14px;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fffbeb;border-radius:10px;border:1px solid #fcd34d;cursor:pointer"><input type="checkbox" id="clearOv" ${st.clearOv ? "checked" : ""} style="width:20px;height:20px"><span style="font-size:12px;font-weight:600;color:#92400e">🗑 ล้างการแก้รายวัน ${ovCount} รายการ (แนะนำ)</span></label>` : ""}
       <button class="btn" id="pSave" style="margin-top:16px">บันทึกแผนเดือนนี้ (${st.tg.size} คน)</button>
     `;
+    const cb = $("clearOv"); if (cb) cb.onchange = e => { st.clearOv = e.target.checked; };
   };
   setModal(""); draw();
   $("mBody").onclick = ev => {
@@ -1086,22 +1098,18 @@ function openPlan(badge){
     draw();
   };
 }
-
 async function savePlan(st, ym){
   if (!st.tg.size) return toast("เลือกพนักงานอย่างน้อย 1 คน", "error");
-  const plan = st.mode === "weekly" ? { shift: st.shift, mode: "weekly", off: [...st.off].sort() } : { shift: st.shift, mode: "cycle", start: st.start };
+  const plan = st.mode === "weekly" ? {shift: st.shift, mode: "weekly", off: [...st.off].sort()} : {shift: st.shift, mode: "cycle", start: st.start};
   const T = employees.filter(e => st.tg.has(String(e.badge))), mOv = e => Object.keys(e.overrides || {}).filter(k => k.startsWith(ym));
   const ovN = T.reduce((n, e) => n + mOv(e).length, 0);
-  const clr = ovN > 0 && confirm(`เดือนนี้มีการแก้รายวัน ${ovN} วัน\nOK = ล้างทิ้ง / Cancel = คงไว้`);
+  const clr = st.clearOv && ovN > 0;
   let clash = 0;
-  T.forEach(e => {
-    const h = { ...e, plans: { ...(e.plans || {}), [ym]: plan }, overrides: clr ? {} : (e.overrides || {}) };
-    clash += bookings.filter(b => String(b.badge).toUpperCase() === String(e.badge).toUpperCase() && shiftOf(h, b.day) === "OFF1").length;
-  });
+  T.forEach(e => { const h = {...e, plans: {...(e.plans || {}), [ym]: plan}, overrides: clr ? {} : (e.overrides || {})}; clash += bookings.filter(b => String(b.badge).toUpperCase() === String(e.badge).toUpperCase() && shiftOf(h, b.day) === "OFF1").length; });
   if (clash && !confirm(`มีวันลา ${clash} รายการที่จะตรงกับวันหยุดใหม่\nบันทึกต่อหรือไม่?`)) return;
-  const { d } = fb, batch = d.writeBatch(db);
+  const {d} = fb, batch = d.writeBatch(db);
   T.forEach(e => {
-    const u = { ["plans." + ym]: plan };
+    const u = {["plans." + ym]: plan};
     if (clr) mOv(e).forEach(k => u["overrides." + k] = d.deleteField());
     batch.update(d.doc(db, "employees", String(e.badge)), u);
   });
@@ -1109,59 +1117,248 @@ async function savePlan(st, ym){
   try { await batch.commit(); toast(`บันทึกแผนให้ ${T.length} คนแล้ว`); }
   catch (err){ toast("บันทึกไม่สำเร็จ: " + err.message, "error"); }
 }
-
 $("copyPlan").onclick = async () => {
   const ym = monthKey(), p = new Date(YEAR, MONTH - 1, 1), pym = `${p.getFullYear()}-${pad(p.getMonth() + 1)}`;
   const src = employees.filter(e => planOf(e, pym) && !planOf(e, ym));
-  if (!src.length) return toast("ไม่มีแผนเดือนก่อนให้คัดลอก (หรือเดือนนี้ตั้งไว้แล้ว)", "error");
+  if (!src.length) return toast("ไม่มีแผนเดือนก่อนให้คัดลอก", "error");
   if (!confirm(`คัดลอกแผนของ ${src.length} คน → ${TM[MONTH]} ${YEAR}?`)) return;
   try {
-    const { d } = fb, batch = d.writeBatch(db);
-    const prevDays = new Date(p.getFullYear(), p.getMonth() + 1, 0).getDate();
-    src.forEach(e => {
-      const pl = { ...planOf(e, pym) };
-      // รอบ 5 ทำ/2 หยุด: ต่อเนื่องจากสิ้นเดือนก่อน (ไม่รีเซ็ตรอบ)
-      if (pl.mode !== "weekly") pl.start = ((((pl.start || 1) - prevDays) % 7) + 7) % 7 || 7;
-      batch.update(d.doc(db, "employees", String(e.badge)), { ["plans." + ym]: pl });
-    });
+    const {d} = fb, batch = d.writeBatch(db);
+    src.forEach(e => batch.update(d.doc(db, "employees", String(e.badge)), {["plans." + ym]: planOf(e, pym)}));
     await batch.commit(); toast(`คัดลอกแล้ว ${src.length} คน`);
   } catch (err){ toast("คัดลอกไม่สำเร็จ: " + err.message, "error"); }
 };
 
-/* ---------- master: users ---------- */
 function renderUsers(){
   const c = $("uList");
   c.innerHTML = users.map(u => {
     const me = cu && u.id === cu.uid;
-    return `<div class="item"><div class="dt" style="border-radius:50%">${esc(String(u.badge || "?").slice(0, 2).toUpperCase())}</div>
-      <div class="i"><div class="t">${esc(u.badge)} ${me ? '<small style="color:var(--p)">(คุณ)</small>' : ""}</div><div class="m">UID ${esc(u.id.slice(0, 8))}…</div></div>
-      <button class="rt ${esc(u.role)}" data-u="${esc(u.id)}" data-r="${esc(u.role)}">${u.role === "master" ? "★ Master" : "User"}</button></div>`;
+    return `<div class="item"><div class="dt" style="border-radius:50%">${esc(String(u.badge || "?").slice(0, 2).toUpperCase())}</div><div class="i"><div class="t">${esc(u.badge)} ${me ? '<small style="color:var(--p)">(คุณ)</small>' : ""}</div><div class="m">UID ${esc(u.id.slice(0, 8))}…</div></div><button class="rt ${esc(u.role)}" data-u="${esc(u.id)}" data-r="${esc(u.role)}">${u.role === "master" ? "★ Master" : "User"}</button></div>`;
   }).join("") || '<div class="empty">ไม่มีผู้ใช้</div>';
 }
 $("uList").onclick = async e => {
   const b = e.target.closest(".rt"); if (!b) return;
-  if (role !== "master") return toast("เฉพาะ Master เท่านั้น", "error");
+  if (role !== "master") return toast("เฉพาะ Master", "error");
   const next = b.dataset.r === "master" ? "user" : "master";
   if (next === "user" && users.filter(u => u.role === "master").length <= 1) return toast("ต้องมี Master อย่างน้อย 1 คน", "error");
   const self = b.dataset.u === cu.uid && next === "user";
-  if (!confirm(self ? "⚠️ คุณกำลังลดสิทธิ์ตัวเองเป็น User ยืนยัน?" : `เปลี่ยนสิทธิ์เป็น "${next}"?`)) return;
-  try { const { d } = fb; await d.updateDoc(d.doc(db, "users", b.dataset.u), { role: next }); toast("เปลี่ยนสิทธิ์แล้ว"); }
+  if (!confirm(self ? "⚠️ ลดสิทธิ์ตัวเองเป็น User?" : `เปลี่ยนสิทธิ์เป็น "${next}"?`)) return;
+  try { const {d} = fb; await d.updateDoc(d.doc(db, "users", b.dataset.u), {role: next}); toast("เปลี่ยนสิทธิ์แล้ว"); }
   catch (err){ toast("เปลี่ยนไม่สำเร็จ: " + err.message, "error"); }
 };
 
-/* ---------- tabs / init ---------- */
 function switchTab(n){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.t === n));
   document.querySelectorAll(".pn").forEach(p => p.classList.toggle("on", p.id === "tab-" + n));
-  scrollTo({ top: 0, behavior: "smooth" });
+  scrollTo({top: 0, behavior: "smooth"});
 }
 $("nav").onclick = e => { const t = e.target.closest(".tab"); if (t) switchTab(t.dataset.t); };
 
+/* ═══════════ EXPORT (v4.3 Fixed) ═══════════ */
+const CANVAS_PIXEL_LIMIT = 25_000_000;
+function getShiftBg(s){ return {"N070":"#d1fae5","OFC1":"#d1fae5","N130":"#dbeafe","N223":"#ede9fe","OFF1":"#f1f5f9"}[s] || "#fff"; }
+function getShiftColor(s){ return {"N070":"#065f46","OFC1":"#065f46","N130":"#1e40af","N223":"#5b21b6","OFF1":"#94a3b8"}[s] || "#334155"; }
+function getExportDays(){ if (viewMode === "week") return {start: weekStart, end: Math.min(weekStart + 6, DAYS), isWeek: true}; return {start: 1, end: DAYS, isWeek: false}; }
+
+function buildExportHeader(){
+  const myEmp = getMyEmployee(), {start, end, isWeek} = getExportDays();
+  const period = isWeek ? `สัปดาห์ ${start}–${end} ${TM[MONTH]} ${YEAR}` : `${TM[MONTH]} ${YEAR}`;
+  return `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #6366f1;padding-bottom:14px;margin-bottom:18px;gap:20px">
+    <div><div style="font-size:24px;font-weight:800;color:#4f46e5;line-height:1.2">📅 Engineering Roster</div><div style="font-size:16px;color:#334155;margin-top:4px;font-weight:700">${period}</div></div>
+    <div style="text-align:right;font-size:11.5px;color:#64748b;line-height:1.7"><div>📅 จัดทำ: ${formatDateTime(new Date())}</div><div>👤 โดย: ${esc(myEmp?.name || "Master")}</div><div>📊 ${employees.length} พนักงาน · ${bookings.length} รายการลา</div></div>
+  </div>`;
+}
+function buildExportTable(){
+  const myB = getMyBadge()?.toUpperCase();
+  const f = filter.trim().toLowerCase();
+  let list = employees.filter(e => !f || (e.name || "").toLowerCase().includes(f) || String(e.badge).toLowerCase().includes(f));
+  list = applyQuickFilter(list); list = sortEmployees(list);
+  const {start, end} = getExportDays();
+  let html = `<table style="border-collapse:collapse;width:100%;font-size:11px;table-layout:fixed"><thead><tr><th style="border:1px solid #cbd5e1;padding:8px 10px;background:#f8fafc;text-align:left;font-weight:700;font-size:11.5px;width:170px">พนักงาน</th>`;
+  for (let d = start; d <= end; d++){
+    const we = isWE(d), today = d === TODAY_DAY;
+    html += `<th style="border:1px solid #cbd5e1;padding:6px 2px;text-align:center;font-weight:700;width:44px;background:${today ? "#eef2ff" : we ? "#f1f5f9" : "#f8fafc"};${today ? "box-shadow:inset 0 -3px 0 #6366f1" : ""}"><div style="font-size:12px;font-weight:800;color:${today ? "#4f46e5" : "#334155"}">${d}</div><div style="font-size:9px;color:${we ? "#ef4444" : "#94a3b8"};margin-top:1px">${TD[dow(d)]}</div></th>`;
+  }
+  html += "</tr></thead><tbody>";
+  if (!list.length) html += `<tr><td colspan="${end - start + 2}" style="padding:30px;text-align:center;color:#94a3b8;border:1px solid #e2e8f0">ไม่พบพนักงาน</td></tr>`;
+  list.forEach(e => {
+    const isMe = myB && String(e.badge).toUpperCase() === myB;
+    const domShift = getDominantShift(e), shiftLabel = SHIFTS[domShift]?.label || domShift;
+    html += `<tr style="${isMe ? "background:rgba(99,102,241,.08)" : ""}"><td style="border:1px solid #e2e8f0;padding:7px 10px;background:${isMe ? "rgba(99,102,241,.1)" : "#fff"};font-weight:${isMe ? 800 : 600};font-size:11px;${isMe ? "border-left:4px solid #6366f1" : ""};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">${isMe ? "⭐ " : ""}<span style="background:#eef2ff;color:#4f46e5;padding:2px 6px;border-radius:5px;font-size:9.5px;font-weight:700;margin-right:4px">${esc(e.badge)}</span>${esc(e.name)}<span style="background:${getShiftBg(domShift)};padding:1px 6px;font-size:9px;border-radius:4px;margin-left:4px;font-weight:700">${shiftLabel}</span></td>`;
+    for (let d = start; d <= end; d++){
+      const s = shiftOf(e, d), hasLeave = !!findBk(e.badge, d), isOff = s === "OFF1", meta = SHIFTS[s] || {label: s};
+      let display, bg, color, weight = 700;
+      if (hasLeave){ display = "ลา"; bg = "#fee2e2"; color = "#dc2626"; weight = 800; }
+      else if (isOff){ display = "หยุด"; bg = "#f1f5f9"; color = "#94a3b8"; }
+      else { display = meta.label; bg = getShiftBg(s); color = getShiftColor(s); }
+      html += `<td style="border:1px solid #e2e8f0;padding:7px 2px;text-align:center;background:${bg};color:${color};font-weight:${weight};font-size:10px">${display}</td>`;
+    }
+    html += "</tr>";
+  });
+  return html + "</tbody></table>";
+}
+function buildExportCards(){
+  const myB = getMyBadge()?.toUpperCase();
+  const f = filter.trim().toLowerCase();
+  let list = employees.filter(e => !f || (e.name || "").toLowerCase().includes(f) || String(e.badge).toLowerCase().includes(f));
+  list = applyQuickFilter(list);
+  const {start, end} = getExportDays();
+  let html = "";
+  for (let d = start; d <= end; d++){
+    const isToday = d === TODAY_DAY;
+    const dayLeaves = list.filter(e => findBk(e.badge, d));
+    const dayWorking = list.filter(e => { const s = shiftOf(e, d); return s !== "OFF1" && !findBk(e.badge, d); });
+    if (dayLeaves.length === 0 && dayWorking.length === 0 && !isToday) continue;
+    html += `<div style="border:${isToday ? "2px solid #6366f1" : "1px solid #e2e8f0"};border-radius:10px;padding:10px;margin-bottom:10px;page-break-inside:avoid"><div style="display:flex;justify-content:space-between;padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed #e2e8f0;font-size:12px;font-weight:800;color:#334155"><span>${isToday ? "🔴 วันนี้ — " : ""}วัน${TDF[dow(d)]}ที่ ${d} ${TM[MONTH]}</span><small style="font-weight:500;color:#64748b;font-size:10.5px">${dayLeaves.length} ลา · ${dayWorking.length} ทำงาน</small></div><div style="display:flex;flex-direction:column;gap:4px">`;
+    dayLeaves.forEach(e => {
+      const bk = findBk(e.badge, d), isMe = myB && String(e.badge).toUpperCase() === myB;
+      html += `<div style="display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;background:#fee2e2;font-size:10.5px;color:#dc2626;${isMe ? "border-left:3px solid #6366f1" : ""}"><span style="background:rgba(0,0,0,.05);padding:1px 5px;border-radius:3px;font-size:9px;font-weight:800">${esc(e.badge)}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">${esc(e.name)}</span><span style="font-weight:800">${esc(bk.type)}</span></div>`;
+    });
+    dayWorking.forEach(e => {
+      const s = shiftOf(e, d), meta = SHIFTS[s] || {label: s}, isMe = myB && String(e.badge).toUpperCase() === myB;
+      html += `<div style="display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;font-size:10.5px;${isMe ? "border-left:3px solid #6366f1;background:rgba(99,102,241,.08);font-weight:800" : "background:#f8fafc"}"><span style="background:rgba(0,0,0,.05);padding:1px 5px;border-radius:3px;font-size:9px;font-weight:800">${esc(e.badge)}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span><span style="background:${getShiftBg(s)};color:${getShiftColor(s)};padding:1px 6px;border-radius:3px;font-size:9px;font-weight:800">${meta.label}</span></div>`;
+    });
+    html += `</div></div>`;
+  }
+  return html || '<div style="padding:30px;text-align:center;color:#94a3b8">ไม่มีข้อมูล</div>';
+}
+async function buildExportDOM(){
+  try { await document.fonts.ready; } catch (e){}
+  const wrap = document.createElement("div");
+  const isCard = viewMode === "card";
+  wrap.style.cssText = `position:absolute;top:0;left:0;background:#fff;padding:28px;font-family:"Noto Sans Thai",system-ui,sans-serif;color:#0f172a;z-index:-9999;pointer-events:none;transform:translateX(-99999px);`;
+  if (isCard) wrap.style.width = "794px";
+  else { const days = getExportDays(); const numDays = days.end - days.start + 1; wrap.style.width = Math.max(900, 170 + numDays * 46 + 80) + "px"; }
+  wrap.innerHTML = buildExportHeader();
+  const body = document.createElement("div");
+  body.innerHTML = isCard ? buildExportCards() : buildExportTable();
+  wrap.appendChild(body);
+  const footer = document.createElement("div");
+  footer.style.cssText = "margin-top:20px;padding-top:10px;border-top:1px dashed #e2e8f0;text-align:center;font-size:10px;color:#94a3b8";
+  footer.textContent = `Engineering Roster · ${TM[MONTH]} ${YEAR} · สร้างเมื่อ ${formatDateTime(new Date())}`;
+  wrap.appendChild(footer);
+  return wrap;
+}
+function getFilename(ext){
+  const parts = ["roster", MONTHS_EN[MONTH], YEAR];
+  const qfMap = {me:"me", leaving:"leaving", working:"working", morning:"morning", afternoon:"afternoon", night:"night"};
+  if (qfMap[quickFilter]) parts.push(qfMap[quickFilter]);
+  if (viewMode === "week") parts.push(`w${weekStart}`);
+  return parts.join("-") + "." + ext;
+}
+async function captureExportCanvas(wrap){
+  const estimatedW = wrap.scrollWidth * 2, estimatedH = wrap.scrollHeight * 2;
+  if (estimatedW * estimatedH > CANVAS_PIXEL_LIMIT) throw new Error(`ตารางใหญ่เกินไป (${Math.round(estimatedW * estimatedH / 1000000)}M pixels) — ลดจำนวนวันหรือใช้ตัวกรอง`);
+  return await html2canvas(wrap, {scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, allowTaint: true, removeContainer: true});
+}
+async function exportAsImage(){
+  const btn = $("exportImgBtn"), orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span>⏳</span> กำลังสร้าง...';
+  try {
+    const wrap = await buildExportDOM();
+    document.body.appendChild(wrap);
+    try {
+      const canvas = await captureExportCanvas(wrap);
+      if (canvas.width < 50 || canvas.height < 50) throw new Error("ภาพว่างเปล่า — ลองรีเฟรช");
+      const filename = getFilename("png");
+      const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+      if (!blob) throw new Error("สร้าง PNG ไม่สำเร็จ");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast(`บันทึกรูปแล้ว: ${filename}`);
+    } finally { wrap.remove(); }
+  } catch (err){ toast("บันทึกรูปไม่สำเร็จ: " + err.message, "error"); console.error("[Export PNG]", err); }
+  finally { btn.disabled = false; btn.innerHTML = orig; }
+}
+async function exportAsPDF(){
+  const btn = $("exportPdfBtn"), orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span>⏳</span> กำลังสร้าง...';
+  try {
+    const wrap = await buildExportDOM();
+    document.body.appendChild(wrap);
+    try {
+      const canvas = await captureExportCanvas(wrap);
+      if (canvas.width < 50 || canvas.height < 50) throw new Error("ภาพว่างเปล่า — ลองรีเฟรช");
+      const {jsPDF} = window.jspdf;
+      if (!jsPDF) throw new Error("jsPDF ยังไม่โหลด — รอสักครู่");
+      const orientation = viewMode === "card" ? "portrait" : "landscape";
+      const pdf = new jsPDF({orientation, unit: "mm", format: "a4"});
+      const pdfW = pdf.internal.pageSize.getWidth(), pdfH = pdf.internal.pageSize.getHeight(), margin = 10;
+      const imgW = pdfW - margin * 2, imgH = (canvas.height * imgW) / canvas.width, pageH = pdfH - margin * 2;
+      const imgData = canvas.toDataURL("image/png");
+      if (imgH <= pageH) pdf.addImage(imgData, "PNG", margin, margin, imgW, imgH);
+      else {
+        let heightLeft = imgH, position = margin;
+        pdf.addImage(imgData, "PNG", margin, position, imgW, imgH);
+        heightLeft -= pageH;
+        while (heightLeft > 0){ position = margin - (imgH - heightLeft); pdf.addPage(); pdf.addImage(imgData, "PNG", margin, position, imgW, imgH); heightLeft -= pageH; }
+      }
+      const filename = getFilename("pdf");
+      pdf.save(filename);
+      toast(`บันทึก PDF แล้ว: ${filename}`);
+    } finally { wrap.remove(); }
+  } catch (err){ toast("บันทึก PDF ไม่สำเร็จ: " + err.message, "error"); console.error("[Export PDF]", err); }
+  finally { btn.disabled = false; btn.innerHTML = orig; }
+}
+$("exportImgBtn").onclick = exportAsImage;
+$("exportPdfBtn").onclick = exportAsPDF;
+
+/* ═══════════ PWA ═══════════ */
+let deferredInstallPrompt = null;
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", {scope: "/"})
+      .then(reg => {
+        console.log("[SW] registered:", reg.scope);
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) toast("มีเวอร์ชันใหม่ — ปิดแอปแล้วเปิดใหม่");
+          });
+        });
+      })
+      .catch(err => console.warn("[SW] failed:", err));
+  });
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredInstallPrompt = e;
+  const banner = $("installBanner");
+  if (banner && !localStorage.getItem("pwaInstallDismissed")) banner.style.display = "block";
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  const banner = $("installBanner"); if (banner) banner.style.display = "none";
+  toast("ติดตั้งแอปสำเร็จ! 🎉");
+  localStorage.setItem("pwaInstalled", "1");
+});
+$("installBtn") && ($("installBtn").onclick = async () => {
+  if (!deferredInstallPrompt){ toast("เบราว์เซอร์นี้ไม่รองรับ — ใช้ Chrome/Safari บนมือถือ", "error"); return; }
+  deferredInstallPrompt.prompt();
+  const {outcome} = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (outcome === "accepted") $("installBanner").style.display = "none";
+});
+$("installCloseBtn") && ($("installCloseBtn").onclick = () => {
+  $("installBanner").style.display = "none";
+  localStorage.setItem("pwaInstallDismissed", "1");
+});
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem("pwaInstallDismissed")){
+  const banner = $("installBanner");
+  if (banner){
+    banner.style.display = "block";
+    $("installBtn").textContent = "วิธีติดตั้ง";
+    $("installBtn").onclick = () => alert("📱 วิธีติดตั้งบน iPhone/iPad:\n\n1. แตะปุ่มแชร์ (□↑) ด้านล่าง\n2. เลือก 'เพิ่มไปที่หน้าจอโฮม'\n3. แตะ 'เพิ่ม'\n\nแอปจะปรากฏบนหน้าจอเหมือนแอปทั่วไป");
+  }
+}
+
 function initUI(){
+  if (initUI._done) return;
+  initUI._done = true;
   $("search").oninput = e => { filter = e.target.value; renderSchedule(); };
-  $("sortMode").onchange = e => { sortMode = e.target.value; renderSchedule(); };  // 🆕 v3.9
-  // 🐛 v3.9: ensure dropdown matches current sortMode
+  $("sortMode").onchange = e => { sortMode = e.target.value; renderSchedule(); };
   $("sortMode").value = sortMode;
+  updateViewUI();
   live();
 }
 </script>
