@@ -1,0 +1,26 @@
+{
+  "name": "Engineering Roster",
+  "short_name": "Roster",
+  "description": "ระบบจองวันลาและดูตารางงาน",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6fb",
+  "theme_color": "#6366f1",
+  "lang": "th",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjM2NmYxIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjYTg1NWY3Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMDAiIGZpbGw9InVybCgjZykiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTYsMjU2KSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxyZWN0IHg9Ii0xNDAiIHk9Ii0xMjAiIHdpZHRoPSIyODAiIGhlaWdodD0iMjQwIiByeD0iMzAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsLjEyKSIvPjxsaW5lIHgxPSItMTQwIiB5MT0iLTUwIiB4Mj0iMTQwIiB5Mj0iLTUwIi8+PGxpbmUgeDE9Ii05MCIgeTE9Ii0xNTAiIHgyPSItOTAiIHkyPSItOTAiLz48bGluZSB4MT0iOTAiIHkxPSItMTUwIiB4Mj0iOTAiIHkyPSItOTAiLz48Y2lyY2xlIGN4PSItNzAiIGN5PSIxMCIgcj0iMTQiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIvPjxjaXJjbGUgY3g9IjAiIGN5PSIxMCIgcj0iMTQiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMTAiIHI9IjE0IiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiLz48Y2lyY2xlIGN4PSItNzAiIGN5PSI3MCIgcj0iMTQiIGZpbGw9IiNmZmYiIHN0cm9rZT0ibm9uZSIvPjxjaXJjbGUgY3g9IjAiIGN5PSI3MCIgcj0iMTQiIGZpbGw9IiNmYmJmMjQiIHN0cm9rZT0ibm9uZSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iNzAiIHI9IjE0IiBmaWxsPSIjZmZmIiBzdHJva2U9Im5vbmUiLz48L2c+PC9zdmc+",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "ตารางงาน", "short_name": "ตาราง", "url": "/?tab=schedule" },
+    { "name": "จองวันลา", "short_name": "จองลา", "url": "/?tab=leave" },
+    { "name": "สรุป", "short_name": "สรุป", "url": "/?tab=summary" }
+  ]
+}
